@@ -1,0 +1,45 @@
+NEXUS MISSION CONTROL — MC-006 VALIDATION
+Independent geometry / identity / topology / rotation checks
+
+[PASS] 16 four-dimensional vertices
+[PASS] Vertex coordinates form a complete tesseract
+[PASS] 32 unique tesseract edges
+[PASS] Edges match one-coordinate adjacency
+[PASS] Eight independently derived boundary cells
+[PASS] Cell registry contains eight unique cells
+[PASS] Cell registry TESSIE-CELL-01 matches source geometry
+[PASS] Cell registry TESSIE-CELL-02 matches source geometry
+[PASS] Cell registry TESSIE-CELL-03 matches source geometry
+[PASS] Cell registry TESSIE-CELL-04 matches source geometry
+[PASS] Cell registry TESSIE-CELL-05 matches source geometry
+[PASS] Cell registry TESSIE-CELL-06 matches source geometry
+[PASS] Cell registry TESSIE-CELL-07 matches source geometry
+[PASS] Cell registry TESSIE-CELL-08 matches source geometry
+[PASS] Eight cubic-cell sets match cell registry
+[PASS] Eight unique registered nodes
+[PASS] Mapping status remains pending independent validation
+[PASS] Identity mapping N01 independently matches geometry
+[PASS] Identity mapping N02 independently matches geometry
+[PASS] Identity mapping N03 independently matches geometry
+[PASS] Identity mapping N04 independently matches geometry
+[PASS] Identity mapping N05 independently matches geometry
+[PASS] Identity mapping N06 independently matches geometry
+[PASS] Identity mapping N07 independently matches geometry
+[PASS] Identity mapping N08 independently matches geometry
+[PASS] All eight nodes mapped exactly once
+[PASS] 24 square faces independently form valid four-edge cycles
+[PASS] Four unique opposite pairs
+[PASS] 24 unique undirected topology links
+[PASS] No self-links or unknown node references
+[PASS] No opposite-pair links
+[PASS] Topology equals K8 minus opposite pairs
+[PASS] Every node has degree six
+[PASS] Declared degree table matches calculated degree
+[PASS] Declared neighbor table matches calculated neighbors
+[PASS] Collective mode remains disabled
+[PASS] 4D rotations preserve norms and pairwise distances
+[PASS] Perspective projection remains finite for tested geometry
+
+RESULT: 38/38 checks passed; 0 failed.
+Scope: structural and mathematical software checks only.
+This report does not establish physical or scientific validity of N-RAP.

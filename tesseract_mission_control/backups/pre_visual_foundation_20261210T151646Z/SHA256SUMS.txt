@@ -1,0 +1,4 @@
+202d80ebaa5c8cc87a9e88c1d815ac4e4bcd3072ff93e866f27733cae3a94aa7  web/index.html
+95e0c38f3dc06816d43d7db63f0c2a2c252917d718e4fd42f03ac90444a72ffc  web/src/main.js
+6abdbb72e699b01828033a049de8a347f1d039bbc2f646214ac72fd16796291d  web/src/style.css
+38ff09e8b60ed4af2eefdcef0edb3d7ca1959661d2064c0b6ea57f35a5dd9b44  tests/test_geometry_incidence.py

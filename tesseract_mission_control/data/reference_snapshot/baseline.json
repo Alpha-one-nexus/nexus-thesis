@@ -1,0 +1,17 @@
+{
+  "record_type": "nrap.digital_tesseract_baseline",
+  "record_version": "1.0.0",
+  "purpose": "Record source fingerprints before N-RAP integration.",
+  "geometry_counts": {
+    "vertices": 16,
+    "edges": 32,
+    "square_faces": 24,
+    "cubic_cells": 8
+  },
+  "source_sha256": {
+    "src/tesseract_geometry.py": "65f6f32075b490660167b607145ae7710600d93d0c031f27f269f6115d950334",
+    "src/tesseract_spatial_server_0_4_1.py": "561d016a56cdb9c603c501fc997268f4ba9a2d9a9fd6cff7186dd856f8d65be7",
+    "src/tesseract_spatial_0_4_1.html": "40d11a2c8651f07c4077503d53111929011b4b5d55e487ffd72c8814479bf310",
+    "geometry_static.json": "d87d3abdf98777ee8bcf97e7023c0128a6a387de897cb176c91e49ab32433e57"
+  }
+}

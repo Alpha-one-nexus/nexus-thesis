@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Nexus Spatial Intelligence 0.4</title>
+<style>
+:root{color-scheme:dark;--cyan:#5684b8;--panel:#0b1220}
+*{box-sizing:border-box}
+body{margin:0;background:#050914;color:#e1efff;font:14px system-ui,sans-serif}
+header{padding:15px;background:#0b1627;border-bottom:1px solid #294966}
+h1{font-size:19px;color:var(--cyan);margin:0;letter-spacing:1px}
+header p{font-size:11px;color:#8ba9c7;margin:5px 0 0}
+main{max-width:1050px;margin:auto;padding:12px;display:grid;gap:12px}
+.panel,.viewer{background:var(--panel);border:1px solid #25425e;border-radius:12px;padding:13px}
+.viewer{padding:0;overflow:hidden;background:radial-gradient(ellipse at center,#09152a,#02040a 78%)}
+canvas{display:block;width:100%;height:min(53vh,450px);touch-action:manipulation}
+.hud{padding:9px 12px;color:#8eeaff;font-size:11px}
+h2{font-size:13px;color:#8eeaff;letter-spacing:1px;margin:0 0 12px}
+label{display:block;font-size:12px;color:#a9bfd8;margin-bottom:6px}
+select,button{background:#152b45;color:#e8f7ff;border:1px solid #355a7a;border-radius:8px;padding:10px;font:inherit;min-height:40px;width:100%}
+button{cursor:pointer}
+button:active{background:#28547b}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row label{display:flex;align-items:center;gap:6px;margin:0}
+input[type=checkbox]{accent-color:#64e8ff;width:17px;height:17px}
+input[type=range]{width:100%;accent-color:#64e8ff}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:#091524;padding:10px;border-radius:8px;min-width:0}
+.metric strong{display:block;color:#76eaff;font-size:19px;overflow-wrap:anywhere}
+.metric span{font-size:10px;color:#91a9c5}
+.readout{font:12px/1.65 ui-monospace,monospace;color:#b8cce1;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}
+.matrix{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:10px}
+.matrix span{background:#091524;border:1px solid #203c56;border-radius:5px;text-align:center;padding:7px 1px;font:11px ui-monospace,monospace;color:#8feaff}
+.note{font-size:11px;color:#7f9ab5;line-height:1.55}
+@media(max-width:500px){.controls{grid-template-columns:1fr}canvas{height:46vh}.actions{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>NEXUS // SPATIAL INTELLIGENCE</h1>
+<p>DIGITAL TESSERACT • RENDERER 0.4 • LIVE GEOMETRY ANALYSIS</p>
+</header>
+<main>
+<section class="viewer">
+<canvas id="view"></canvas>
+<div class="hud" id="status">CONNECTING TO GEOMETRY ENGINE…</div>
+</section>
+
+<section class="panel">
+<h2>Interactive cubic-cell selection</h2>
+<label for="cell">Select a boundary cell or tap its projected center in the model</label>
+<select id="cell"><option value="-1">Complete tesseract — all eight cells</option></select>
+<div class="readout" id="cellInfo">Awaiting geometry.</div>
+<p class="note">Cell colors identify the eight cubic boundary cells. Their projected images can overlap; tap near a cell's center to select it.</p>
+</section>
+
+<section class="panel">
+<h2>Spatial controls</h2>
+<div class="row">
+<label><input id="auto" type="checkbox" checked> Auto rotation</label>
+<label><input id="faces" type="checkbox" checked> Faces</label>
+<label><input id="edges" type="checkbox" checked> Edges</label>
+<label><input id="vertices" type="checkbox" checked> Vertices</label>
+<label><input id="stereo" type="checkbox"> Stereo experiment</label>
+</div>
+<div class="controls" style="margin-top:14px">
+<div><label for="speed">Rotation speed: <span id="speedVal">0.35</span></label><input id="speed" type="range" min="0" max="150" value="35"></div>
+<div><label for="alpha">Face transparency: <span id="alphaVal">16%</span></label><input id="alpha" type="range" min="2" max="60" value="16"></div>
+</div>
+<div class="actions">
+<button id="pause">Pause</button>
+<button id="reset">Reset</button>
+<button id="save">Save setup</button>
+<button id="load">Load setup</button>
+<button id="left">Camera left</button>
+<button id="right">Camera right</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>Live four-dimensional rotation matrix</h2>
+<div class="matrix" id="matrix"></div>
+<div class="readout" id="angles"></div>
+<p class="note">The matrix represents the composed 4D plane rotations applied to the original vertex coordinates. Rows and columns use the axis order X, Y, Z, W.</p>
+</section>
+
+<section class="panel">
+<h2>Geometric measurement laboratory</h2>
+<div class="metrics">
+<div class="metric"><strong id="edge4">—</strong><span>ORIGINAL 4D EDGE</span></div>
+<div class="metric"><strong id="mean3">—</strong><span>MEAN PROJECTED EDGE</span></div>
+<div class="metric"><strong id="ratio">—</strong><span>MEAN / ORIGINAL</span></div>
+</div>
+<div class="readout" id="measure"></div>
+<p class="note">The original edge length is measured in four-dimensional Euclidean space. The projected edge length is measured after perspective projection into three dimensions. They are not interchangeable.</p>
+</section>
+</main>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const canvas=$("view"),ctx=canvas.getContext("2d");
+const planes=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+const names=["XY","XZ","XW","YZ","YW","ZW"];
+const colors=["#762d48","#77502a","#68652b","#246247","#20566d","#293f79","#50316f","#702d63"];
+let G=null,angles=[0,0,0,0,0,0],yaw=.55,pitch=-.35;
+let running=true,last=0,cellCenters=[],lastDrawData=null;
+
+function resize(){
+ const d=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();
+ canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);
+ ctx.setTransform(d,0,0,d,0,0);
+}
+new ResizeObserver(resize).observe(canvas);
+
+function rotate4(v){
+ let q=v.slice();
+ for(let k=0;k<6;k++){
+  const [a,b]=planes[k],c=Math.cos(angles[k]),s=Math.sin(angles[k]);
+  const x=q[a],y=q[b];q[a]=x*c-y*s;q[b]=x*s+y*c;
+ }
+ return q;
+}
+function matrix4(){
+ const m=Array.from({length:4},()=>[0,0,0,0]);
+ for(let j=0;j<4;j++){
+  const e=[0,0,0,0];e[j]=1;
+  const r=rotate4(e);
+  for(let i=0;i<4;i++)m[i][j]=r[i];
+ }
+ return m;
+}
+function project4(p,eye=0){
+ const d=3.8,k=d/Math.max(.25,d-p[3]);
+ let x=p[0]*k+eye,y=p[1]*k,z=p[2]*k;
+ const cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const xx=x*cy-z*sy,zz=x*sy+z*cy;
+ const cp=Math.cos(pitch),sp=Math.sin(pitch);
+ const yy=y*cp-zz*sp,depth=y*sp+zz*cp;
+ const scale=Math.min(canvas.clientWidth,canvas.clientHeight)*.30;
+ const perspective=4.8/Math.max(1.2,5.8-depth);
+ return {x:canvas.clientWidth/2+xx*scale*perspective,
+ y:canvas.clientHeight/2-yy*scale*perspective,depth};
+}
+function projected3(p){
+ const k=3.8/Math.max(.25,3.8-p[3]);
+ return [p[0]*k,p[1]*k,p[2]*k];
+}
+function distance(a,b){
+ return Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0));
+}
+function polygon(points){
+ ctx.beginPath();
+ points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ ctx.closePath();
+}
+function currentCell(){return Number($("cell").value)}
+function renderView(eye=0,offset=0){
+ const width=canvas.clientWidth,height=canvas.clientHeight;
+ const points=G.vertices.map(v=>project4(rotate4(v),offset));
+ const selected=currentCell(),alpha=Number($("alpha").value)/100;
+ const cellSets=G.cubic_cells.map(c=>new Set(c));
+ const cellCentroids=G.cubic_cells.map(ids=>{
+  const p=ids.map(i=>points[i]);
+  return {x:p.reduce((s,v)=>s+v.x,0)/p.length,y:p.reduce((s,v)=>s+v.y,0)/p.length};
+ });
+ if(eye===0)cellCenters=cellCentroids;
+
+ ctx.save();
+ ctx.strokeStyle="rgba(85,157,205,.09)";ctx.lineWidth=1;
+ for(let x=0;x<width;x+=34){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,height);ctx.stroke()}
+ for(let y=0;y<height;y+=34){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(width,y);ctx.stroke()}
+ ctx.restore();
+
+ const faceData=G.square_faces.map(ids=>{
+  const ps=ids.map(i=>points[i]);
+  const cx=ps.reduce((s,p)=>s+p.x,0)/ps.length;
+  const cy=ps.reduce((s,p)=>s+p.y,0)/ps.length;
+  ps.sort((a,b)=>Math.atan2(a.y-cy,a.x-cx)-Math.atan2(b.y-cy,b.x-cx));
+  const owners=cellSets.map((set,i)=>ids.every(v=>set.has(v))?i:-1).filter(i=>i>=0);
+  return {ids,ps,owners,z:ps.reduce((s,p)=>s+p.depth,0)/ps.length};
+ }).sort((a,b)=>b.z-a.z);
+
+ if($("faces").checked){
+  for(const f of faceData){
+   const owner=selected>=0?selected:f.owners[0];
+   polygon(f.ps);
+   ctx.fillStyle=selected>=0&&f.owners.includes(selected)?
+    colors[selected]+"38":selected<0?colors[owner]+"0c":"rgba(60,95,125,.035)";
+   ctx.fill();
+   ctx.strokeStyle=selected>=0&&f.owners.includes(selected)?colors[selected]+"99":"rgba(75,112,151,.20)";
+   ctx.lineWidth=selected>=0&&f.owners.includes(selected)?1.8:0.8;
+   ctx.stroke();
+  }
+ }
+
+ if($("edges").checked){
+  for(const [a,b] of G.edges){
+   const owners=cellSets.map((set,i)=>set.has(a)&&set.has(b)?i:-1).filter(i=>i>=0);
+   const active=selected<0||owners.includes(selected);
+   const color=selected>=0?colors[selected]:colors[owners[0]||0];
+   const p=points[a],q=points[b];
+   ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);
+   ctx.strokeStyle=active?color+"ee":"rgba(75,105,130,.18)";
+   ctx.lineWidth=active?2.1:0.8;
+   ctx.shadowColor=active?color:"transparent";ctx.shadowBlur=active?9:0;ctx.stroke();
+  }
+  ctx.shadowBlur=0;
+ }
+ if($("vertices").checked){
+  G.vertices.forEach((v,i)=>{
+   const p=points[i];
+   const active=selected<0||G.cubic_cells[selected].includes(i);
+   ctx.beginPath();ctx.arc(p.x,p.y,active?3.3:2,0,Math.PI*2);
+   ctx.fillStyle=active?"#a8c5df":"#34465c";
+   ctx.shadowColor=active?"#547da8":"transparent";ctx.shadowBlur=active?11:0;ctx.fill();
+  });
+  ctx.shadowBlur=0;
+ }
+ return {points,cellCentroids};
+}
+function draw(){
+ if(!G)return;
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ ctx.clearRect(0,0,w,h);
+ const stereo=$("stereo").checked;
+ if(stereo){
+  ctx.save();ctx.beginPath();ctx.rect(0,0,w/2,h);ctx.clip();
+  renderView(0,-.10);ctx.restore();
+  ctx.save();ctx.beginPath();ctx.rect(w/2,0,w/2,h);ctx.clip();
+  ctx.translate(-w/2,0);renderView(1,.10);ctx.restore();
+  ctx.strokeStyle="rgba(110,220,255,.5)";ctx.beginPath();ctx.moveTo(w/2,0);ctx.lineTo(w/2,h);ctx.stroke();
+  $("status").textContent="STEREOSCOPIC EXPERIMENT • LEFT / RIGHT VIEWS";
+ }else{
+  const result=renderView(0,0);
+  lastDrawData=result;
+  $("status").textContent=currentCell()<0?"COMPLETE TESSERACT • 8 CUBIC CELLS":`CELL ${currentCell()+1} SELECTED • TAP ANOTHER CELL`;
+ }
+ updateReadouts();
+}
+function updateReadouts(){
+ const selected=currentCell();
+ $("cellInfo").textContent=selected<0?
+ "Complete tesseract selected. Tap a colored cell center in the model or choose a cell from the selector.":
+ `Boundary cell ${selected+1} • 8 vertices • 12 edges • 6 square faces • Fixed coordinate axis ${["X","Y","Z","W"][Math.floor(selected/2)]} = ${selected%2===0?"+1":"−1"}.`;
+ const m=matrix4(),el=$("matrix");el.innerHTML="";
+ m.forEach(row=>row.forEach(v=>{
+  const s=document.createElement("span");s.textContent=v.toFixed(3);el.appendChild(s);
+ }));
+ $("angles").textContent="Rotation planes: "+names.map((n,i)=>n+" "+(angles[i]*180/Math.PI).toFixed(1)+"°").join("   ");
+ const original=2;
+ const projected=G.edges.map(([a,b])=>distance(projected3(rotate4(G.vertices[a])),projected3(rotate4(G.vertices[b]))));
+ const mean=projected.reduce((s,v)=>s+v,0)/projected.length;
+ $("edge4").textContent=original.toFixed(3);
+ $("mean3").textContent=mean.toFixed(3);
+ $("ratio").textContent=(mean/original).toFixed(3);
+ $("measure").textContent=
+ `4D vertices: ${G.vertices.length}   4D edges: ${G.edges.length}\n`+
+ `Square faces: ${G.square_faces.length}   Cubic boundary cells: ${G.cubic_cells.length}\n`+
+ `Projected edge lengths: min ${Math.min(...projected).toFixed(3)} | max ${Math.max(...projected).toFixed(3)}\n`+
+ `Camera yaw: ${(yaw*180/Math.PI).toFixed(1)}° | pitch: ${(pitch*180/Math.PI).toFixed(1)}°\n`+
+ `Projection distance: 3.8`;
+}
+function animate(t){
+ if(running&&$("auto").checked){
+  const dt=Math.min(.05,(t-last)/1000||0),s=Number($("speed").value)/100;
+  angles[4]+=dt*s*.55;angles[1]+=dt*s*.23;angles[5]+=dt*s*.13;
+ }
+ last=t;draw();requestAnimationFrame(animate);
+}
+function reset(){
+ angles=[0,0,0,0,0,0];yaw=.55;pitch=-.35;
+ $("cell").value="-1";$("speed").value=35;$("alpha").value=16;
+ $("faces").checked=true;$("edges").checked=true;$("vertices").checked=true;
+ $("stereo").checked=false;$("auto").checked=true;running=true;
+ $("pause").textContent="Pause";$("speedVal").textContent=".35";$("alphaVal").textContent="16%";
+}
+$("cell").onchange=draw;
+$("pause").onclick=()=>{running=!running;$("auto").checked=running;$("pause").textContent=running?"Pause":"Resume"};
+$("reset").onclick=reset;
+$("left").onclick=()=>{yaw-=.18;draw()};
+$("right").onclick=()=>{yaw+=.18;draw()};
+$("auto").onchange=e=>{running=e.target.checked;$("pause").textContent=running?"Pause":"Resume"};
+$("speed").oninput=e=>$("speedVal").textContent=(e.target.value/100).toFixed(2);
+$("alpha").oninput=e=>$("alphaVal").textContent=e.target.value+"%";
+["faces","edges","vertices","stereo"].forEach(id=>$(id).onchange=draw);
+$("save").onclick=()=>{
+ const c={angles,yaw,pitch,cell:$("cell").value,speed:$("speed").value,alpha:$("alpha").value,
+ faces:$("faces").checked,edges:$("edges").checked,vertices:$("vertices").checked,
+ stereo:$("stereo").checked,auto:$("auto").checked};
+ localStorage.setItem("nexus_spatial_04",JSON.stringify(c));
+ $("cellInfo").textContent="Configuration saved locally in this browser.";
+};
+$("load").onclick=()=>{
+ try{
+  const c=JSON.parse(localStorage.getItem("nexus_spatial_04"));
+  if(!c)throw Error("No saved configuration");
+  angles=c.angles;yaw=c.yaw;pitch=c.pitch;
+  $("cell").value=c.cell;$("speed").value=c.speed;$("alpha").value=c.alpha;
+  $("faces").checked=c.faces;$("edges").checked=c.edges;$("vertices").checked=c.vertices;
+  $("stereo").checked=c.stereo;$("auto").checked=c.auto;running=c.auto;
+  $("pause").textContent=running?"Pause":"Resume";
+  $("speedVal").textContent=(c.speed/100).toFixed(2);
+  $("alphaVal").textContent=c.alpha+"%";draw();
+ }catch(e){$("cellInfo").textContent=e.message}
+};
+canvas.addEventListener("click",e=>{
+ if(!G||$("stereo").checked)return;
+ const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ let best=-1,bestD=Infinity;
+ cellCenters.forEach((p,i)=>{
+  const d=Math.hypot(x-p.x,y-p.y);
+  if(d<bestD){bestD=d;best=i}
+ });
+ if(best>=0&&bestD<Math.min(100,canvas.clientWidth*.22)){
+  $("cell").value=String(best);draw();
+ }
+});
+fetch("/geometry").then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(data=>{
+ G=data;
+ if(G.vertices.length!==16||G.edges.length!==32||G.square_faces.length!==24||G.cubic_cells.length!==8)
+  throw Error("Geometry dimensions failed verification");
+ const expected=G.cubic_cells.every(c=>c.length===8);
+ if(!expected)throw Error("Cubic cell vertex count mismatch");
+ G.cubic_cells.forEach((_,i)=>{
+  const o=document.createElement("option");o.value=i;o.textContent=`Boundary cell ${i+1}`;$("cell").appendChild(o);
+ });
+ resize();$("status").textContent="GEOMETRY VERIFIED • 16 V / 32 E / 24 F / 8 CELLS";
+ requestAnimationFrame(animate);
+}).catch(e=>{$("status").textContent="GEOMETRY ERROR";$("cellInfo").textContent=e.message});
+})();
+</script>
+</body>
+</html>

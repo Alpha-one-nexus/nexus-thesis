@@ -1,0 +1,196 @@
+{
+  "identity_principle": "Identity is bound to registered IDs and geometric membership, not to array position or projected screen position.",
+  "mapping_count": 8,
+  "mapping_rule": "Canonical axis and sign correspondence",
+  "mappings": [
+    {
+      "agent_name": "AION",
+      "axis_index": 0,
+      "boundary": "X = +1",
+      "cell_id": "TESSIE-CELL-02",
+      "facet": "+X",
+      "geometry_array_index_at_generation": 1,
+      "node_id": "N01",
+      "operating_state": "INDEPENDENT",
+      "runtime_status": "SIMULATED",
+      "vertex_indices": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "agent_name": "ATLAS",
+      "axis_index": 0,
+      "boundary": "X = -1",
+      "cell_id": "TESSIE-CELL-01",
+      "facet": "-X",
+      "geometry_array_index_at_generation": 0,
+      "node_id": "N02",
+      "operating_state": "INDEPENDENT",
+      "runtime_status": "SIMULATED",
+      "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "agent_name": "AURORA",
+      "axis_index": 1,
+      "boundary": "Y = +1",
+      "cell_id": "TESSIE-CELL-04",
+      "facet": "+Y",
+      "geometry_array_index_at_generation": 3,
+      "node_id": "N03",
+      "operating_state": "INDEPENDENT",
+      "runtime_status": "SIMULATED",
+      "vertex_indices": [
+        4,
+        5,
+        6,
+        7,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "agent_name": "AXIOM",
+      "axis_index": 1,
+      "boundary": "Y = -1",
+      "cell_id": "TESSIE-CELL-03",
+      "facet": "-Y",
+      "geometry_array_index_at_generation": 2,
+      "node_id": "N04",
+      "operating_state": "INDEPENDENT",
+      "runtime_status": "SIMULATED",
+      "vertex_indices": [
+        0,
+        1,
+        2,
+        3,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "agent_name": "MERIDIAN",
+      "axis_index": 2,
+      "boundary": "Z = +1",
+      "cell_id": "TESSIE-CELL-06",
+      "facet": "+Z",
+      "geometry_array_index_at_generation": 5,
+      "node_id": "N05",
+      "operating_state": "INDEPENDENT",
+      "runtime_status": "SIMULATED",
+      "vertex_indices": [
+        2,
+        3,
+        6,
+        7,
+        10,
+        11,
+        14,
+        15
+      ]
+    },
+    {
+      "agent_name": "NOVA",
+      "axis_index": 2,
+      "boundary": "Z = -1",
+      "cell_id": "TESSIE-CELL-05",
+      "facet": "-Z",
+      "geometry_array_index_at_generation": 4,
+      "node_id": "N06",
+      "operating_state": "INDEPENDENT",
+      "runtime_status": "SIMULATED",
+      "vertex_indices": [
+        0,
+        1,
+        4,
+        5,
+        8,
+        9,
+        12,
+        13
+      ]
+    },
+    {
+      "agent_name": "OMEGA",
+      "axis_index": 3,
+      "boundary": "W = +1",
+      "cell_id": "TESSIE-CELL-08",
+      "facet": "+W",
+      "geometry_array_index_at_generation": 7,
+      "node_id": "N07",
+      "operating_state": "INDEPENDENT",
+      "runtime_status": "SIMULATED",
+      "vertex_indices": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15
+      ]
+    },
+    {
+      "agent_name": "SKITTLES",
+      "axis_index": 3,
+      "boundary": "W = -1",
+      "cell_id": "TESSIE-CELL-07",
+      "facet": "-W",
+      "geometry_array_index_at_generation": 6,
+      "node_id": "N08",
+      "operating_state": "INDEPENDENT",
+      "runtime_status": "SIMULATED",
+      "vertex_indices": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14
+      ]
+    }
+  ],
+  "record_status": "DERIVED_PENDING_INDEPENDENT_VALIDATION",
+  "schema": "nrap.supercube_tesseract_identity_mapping",
+  "schema_version": "0.1.0",
+  "sources": {
+    "cell_registry": {
+      "path": "nrap/cell_registry.json",
+      "sha256": "77e14ad410bfaf8e34ad05cf2a8a437e8b02b7f60b7c96e2ccc22314a6139190"
+    },
+    "geometry": {
+      "path": "geometry_static.json",
+      "sha256": "d87d3abdf98777ee8bcf97e7023c0128a6a387de897cb176c91e49ab32433e57"
+    },
+    "node_registry": {
+      "path": "../nexus_supercube/data/node_registry.json",
+      "sha256": "17c482da8cc5e5dc9d3694d2957724d7e651f7f478f23f8dd13b3b488e42c30b"
+    },
+    "topology": {
+      "path": "../nexus_supercube/data/topology_v0.1.json",
+      "sha256": "8b9a974ed0c5f51911a52cab35133b435fbb928206acf7d5d5ab04eaca7ae376"
+    }
+  }
+}
