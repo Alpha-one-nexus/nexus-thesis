@@ -1,10 +1,160 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <meta http-equiv="refresh" content="0; url=web/index.html">
-    <title>Redirecting to Mission Control...</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>NEXUS Mission Control</title>
+  <script type="module" crossorigin src="/assets/index-DnQkKTqy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-B6_88a7L.css">
 </head>
 <body>
-    <p>Redirecting to <a href="web/index.html">Mission Control</a>...</p>
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">NEXUS DIGITAL RESEARCH ENVIRONMENT</div>
+        <h1>MISSION CONTROL</h1>
+      </div>
+      <div class="system-state">
+        <span class="state-dot"></span>
+        LOCAL SIMULATION
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="viewport-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="eyebrow">GEOMETRY ENGINE / 01</div>
+            <h2>Four-dimensional geometry projection</h2>
+          </div>
+          <div id="render-status" class="small-status">INITIALIZING</div>
+        </div>
+        <div id="viewport">
+          <div id="loading">Loading registered geometry…</div>
+          <div class="source-frame-hud" role="group" aria-label="Four-dimensional source coordinate axes">
+            <div class="source-frame-title">SOURCE FRAME <span>· 4D</span></div>
+            <div class="source-frame-axes" aria-label="Source dimensions X, Y, Z and W">
+              <span class="axis-tag axis-x">X</span>
+              <span class="axis-tag axis-y">Y</span>
+              <span class="axis-tag axis-z">Z</span>
+              <span class="axis-tag axis-w">W</span>
+            </div>
+            <div class="source-frame-note">4D coordinates · projected view</div>
+          </div>
+        </div>
+        <div class="viewport-footer">
+          <span>4D source coordinates → 4D rotation → 3D perspective projection</span>
+          <span id="fps">FPS —</span>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="eyebrow">REGISTERED COLLECTIVE</div>
+          <h2>Eight identities</h2>
+          <div id="node-list" class="node-list"></div>
+          <div id="node-detail" class="node-detail">
+            Select a registered identity to inspect its record.
+          </div>
+        </section>
+
+        <section class="panel instrument-bay" aria-labelledby="instrument-bay-title">
+          <div class="eyebrow">RESEARCH SYSTEMS</div>
+          <h2 id="instrument-bay-title">Instrument Bay</h2>
+          <p class="hint">Available interactive research instruments.</p>
+          <button id="launch-transform" class="instrument-launcher"
+            type="button" aria-controls="instrument-transform" aria-expanded="false">
+            <span class="instrument-launcher-mark">4D</span>
+            <span class="instrument-launcher-copy">
+              <strong>Transformation Lab</strong>
+              <small>Six-plane geometry control</small>
+            </span>
+            <span class="instrument-launcher-arrow" aria-hidden="true">OPEN ↗</span>
+          </button>
+          <button id="launch-workbench" class="instrument-launcher"
+            type="button" aria-controls="instrument-workbench" aria-expanded="false">
+            <span class="instrument-launcher-mark">Σ</span>
+            <span class="instrument-launcher-copy">
+              <strong>Research Workbench</strong>
+              <small>Deterministic 4D calculations</small>
+            </span>
+            <span class="instrument-launcher-arrow" aria-hidden="true">OPEN ↗</span>
+          </button>
+        </section>
+
+        <section id="instrument-transform" class="panel instrument-panel"
+          aria-labelledby="transform-title" hidden>
+          <div class="instrument-panel-heading">
+            <div>
+              <div class="eyebrow">INSTRUMENT 01 / GEOMETRY</div>
+              <h2 id="transform-title">4D Transformation Lab</h2>
+            </div>
+            <button id="close-transform" class="instrument-close"
+              type="button" aria-label="Close Transformation Lab">CLOSE ×</button>
+          </div>
+          <div id="rotation-controls"></div>
+          <div class="button-row">
+            <button id="auto-rotate" class="active">Auto rotation: ON</button>
+            <button id="reset-rotation">Reset</button>
+          </div>
+          <p class="hint">Angles are applied in the listed plane order. Changing the order changes the composite transformation.</p>
+          <div class="instrument-readout" id="transform-readout" aria-live="polite">
+            TRANSFORMATION ENGINE · INITIALIZING
+          </div>
+        </section>
+
+        <section id="instrument-workbench" class="panel instrument-panel"
+          aria-labelledby="workbench-title" hidden>
+          <div class="instrument-panel-heading">
+            <div>
+              <div class="eyebrow">INSTRUMENT 02 / CALCULATION</div>
+              <h2 id="workbench-title">Research Workbench</h2>
+            </div>
+            <button id="close-workbench" class="instrument-close"
+              type="button" aria-label="Close Research Workbench">CLOSE ×</button>
+          </div>
+
+          <p class="hint">Calculate independently from the live scene. Results are applied only when explicitly requested.</p>
+
+          <div class="workbench-section">
+            <label for="workbench-vertex">SOURCE VERTEX</label>
+            <select id="workbench-vertex"></select>
+            <div id="workbench-source" class="workbench-source" aria-live="polite">
+              Awaiting registered geometry…
+            </div>
+          </div>
+
+          <div class="workbench-section">
+            <div class="workbench-section-heading">
+              <span>ROTATION PARAMETERS</span>
+              <button id="capture-live-angles" type="button">USE LIVE ANGLES</button>
+            </div>
+            <div id="workbench-angles" class="workbench-angles"></div>
+          </div>
+
+          <div class="button-row">
+            <button id="calculate-workbench" class="active" type="button">Calculate</button>
+            <button id="apply-workbench" type="button" disabled>Apply to scene</button>
+          </div>
+
+          <div id="workbench-result" class="instrument-readout" aria-live="polite">
+            CALCULATION ENGINE · AWAITING INPUT
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="eyebrow">DATA INTEGRITY</div>
+          <h2>Loaded source records</h2>
+          <div id="data-status" class="data-status">Checking records…</div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>NEXUS / MISSION CONTROL / DEVELOPMENT BUILD 0.1.0</span>
+      <span>Visualization is not empirical validation.</span>
+    </footer>
+  </div>
 </body>
 </html>

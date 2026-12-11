@@ -1,3 +1,0 @@
-202d80ebaa5c8cc87a9e88c1d815ac4e4bcd3072ff93e866f27733cae3a94aa7  web/index.html
-96ca2ddba6344b9b02f10e23ba5f48b5dfe56a1bb27bb67445c7c7a1c6910405  web/src/main.js
-9137a7f3179036f86dea5c5d8b7d6fc7151dabddb936f8d2e7f46272c776e231  web/src/style.css
