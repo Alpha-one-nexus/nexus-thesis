@@ -660,9 +660,7 @@
 
 
 
-<div style="text-align:center; margin: 40px 0;">
-    <p style="color: #ff8ae2; font-size: 1.2em; margin-bottom: 10px;">Gallery Visitors:</p>
-    <div id="visitor-counter" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 3em; font-weight: 900; background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #ff8ae2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 20px rgba(255, 138, 226, 0.5);">0</div>
+
 </div>
 <script>
     (function() {
@@ -674,6 +672,23 @@
         localStorage.setItem('kimm_visitor_count', count);
         document.getElementById('visitor-counter').textContent = count;
     })();
+</script>
+
+
+<div style="text-align:center; margin: 40px 0;">
+    <p style="color: #ff8ae2; font-size: 1.2em; margin-bottom: 10px;">Gallery Visitors:</p>
+    <div id="visitor-counter" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 3em; font-weight: 900; background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #ff8ae2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 20px rgba(255, 138, 226, 0.5);">0000</div>
+</div>
+<script>
+    fetch('https://api.countapi.xyz/hit/kimm-byers-gallery/visits')
+        .then(response => response.json())
+        .then(data => {
+            let count = data.value.toString().padStart(4, '0');
+            document.getElementById('visitor-counter').textContent = count;
+        })
+        .catch(() => {
+            document.getElementById('visitor-counter').textContent = '0000';
+        });
 </script>
 
 <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85em; color: #aaa; text-align: center;">
