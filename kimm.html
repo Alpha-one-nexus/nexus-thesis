@@ -105,6 +105,60 @@
     </style>
 </head>
 <body>
+
+<canvas id="kaleidoscope-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.35;"></canvas>
+<script>
+    const canvas = document.getElementById('kaleidoscope-bg');
+    const ctx = canvas.getContext('2d');
+    let t = 0;
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawKaleidoscope() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const imageData = ctx.createImageData(w, h);
+        const data = imageData.data;
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.sqrt(cx * cx + cy * cy);
+
+        for (let x = 0; x < w; x++) {
+            for (let y = 0; y < h; y++) {
+                let dx = x - cx;
+                let dy = y - cy;
+                let r = Math.sqrt(dx * dx + dy * dy) / maxR;
+                let angle = Math.atan2(dy, dx) + t * 0.0002;
+                
+                // 8-fold kaleidoscope symmetry
+                let sector = Math.PI / 4;
+                angle = ((angle % sector) + sector) % sector;
+                if (angle > sector / 2) angle = sector - angle;
+                
+                let val1 = Math.sin(angle * 8 + r * 12 - t * 0.0005);
+                let val2 = Math.cos(r * 8 + t * 0.0003);
+                let val = (val1 * val2 + 1) / 2;
+                
+                let pixelIndex = (y * w + x) * 4;
+                // Deep violet, dark blue, hints of emerald
+                data[pixelIndex] = Math.floor(40 + 60 * val);      // Red
+                data[pixelIndex + 1] = Math.floor(20 + 80 * val);  // Green
+                data[pixelIndex + 2] = Math.floor(80 + 100 * val); // Blue
+                data[pixelIndex + 3] = 255;
+            }
+        }
+        ctx.putImageData(imageData, 0, 0);
+        t += 20;
+        setTimeout(() => requestAnimationFrame(drawKaleidoscope), 80);
+    }
+    drawKaleidoscope();
+</script>
+
     
 <h1 id="kimm-header" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 4.8em; font-weight: 900; letter-spacing: 4px; margin-top: 40px; margin-bottom: 0; text-align: center;">
     <span class="kimm-letter" style="--rot: -5deg; --color1: #ff8ae2; --color2: #8ae2ff;">K</span>
