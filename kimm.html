@@ -657,10 +657,24 @@
     <a href="index.html" class="back-btn">&larr; Return to the Nexus</a>
 
 
+
+
+
 <div style="text-align:center; margin: 40px 0;">
-    <p style="color:#aaa; margin-bottom:10px;">Gallery Visitors:</p>
-    <img src="https://hitwebcounter.com/counter/counter.php?page=8045376&t=1797278883&style=0006&nbdigits=5&type=page&initCount=0" title="Web Counter" Alt="web counter" border="0" />
+    <p style="color: #ff8ae2; font-size: 1.2em; margin-bottom: 10px;">Gallery Visitors:</p>
+    <div id="visitor-counter" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 3em; font-weight: 900; background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #ff8ae2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 20px rgba(255, 138, 226, 0.5);">0</div>
 </div>
+<script>
+    (function() {
+        let count = localStorage.getItem('kimm_visitor_count');
+            count = 1;
+        } else {
+            count = parseInt(count) + 1;
+        }
+        localStorage.setItem('kimm_visitor_count', count);
+        document.getElementById('visitor-counter').textContent = count;
+    })();
+</script>
 
 <footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85em; color: #aaa; text-align: center;">
     <p>&copy; 2026-2027 KIMM BYERS. ALL RIGHTS RESERVED.</p>
