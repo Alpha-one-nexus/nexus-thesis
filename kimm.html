@@ -106,7 +106,7 @@
 </head>
 <body>
 
-<canvas id="kaleidoscope-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.5;"></canvas>
+<canvas id="kaleidoscope-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.4;"></canvas>
 <script>
     const canvas = document.getElementById('kaleidoscope-bg');
     const ctx = canvas.getContext('2d');
@@ -145,10 +145,14 @@
                 let val = (val1 * val2 + 1) / 2;
                 
                 let pixelIndex = (y * w + x) * 4;
-                // Pastel peach, warm orange, soft coral
-                data[pixelIndex] = Math.floor(220 + 35 * val);     // High Red
-                data[pixelIndex + 1] = Math.floor(140 + 80 * val); // Medium-high Green
-                data[pixelIndex + 2] = Math.floor(100 + 60 * val); // Medium Blue
+                // Subtle gray at bottom transitioning to soft lavender at top
+                let heightFactor = y / h; // 0 at top, 1 at bottom
+                let baseR = 120 + 60 * heightFactor; // Gray to Lavender Red
+                let baseG = 110 + 40 * heightFactor; // Gray to Lavender Green
+                let baseB = 130 + 80 * heightFactor; // Gray to Lavender Blue
+                data[pixelIndex] = Math.floor(baseR + 20 * val);
+                data[pixelIndex + 1] = Math.floor(baseG + 20 * val);
+                data[pixelIndex + 2] = Math.floor(baseB + 30 * val);
                 data[pixelIndex + 3] = 255;
             }
         }
