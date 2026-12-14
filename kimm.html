@@ -106,7 +106,7 @@
 </head>
 <body>
 
-<canvas id="kaleidoscope-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.4;"></canvas>
+<canvas id="kaleidoscope-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; opacity: 0.3;"></canvas>
 <script>
     const canvas = document.getElementById('kaleidoscope-bg');
     const ctx = canvas.getContext('2d');
@@ -145,14 +145,14 @@
                 let val = (val1 * val2 + 1) / 2;
                 
                 let pixelIndex = (y * w + x) * 4;
-                // Subtle gray at bottom transitioning to soft lavender at top
+                // Deeper, darker purple-gray transition so paintings pop
                 let heightFactor = y / h; // 0 at top, 1 at bottom
-                let baseR = 120 + 60 * heightFactor; // Gray to Lavender Red
-                let baseG = 110 + 40 * heightFactor; // Gray to Lavender Green
-                let baseB = 130 + 80 * heightFactor; // Gray to Lavender Blue
-                data[pixelIndex] = Math.floor(baseR + 20 * val);
-                data[pixelIndex + 1] = Math.floor(baseG + 20 * val);
-                data[pixelIndex + 2] = Math.floor(baseB + 30 * val);
+                let baseR = 60 + 40 * heightFactor; // Darker Red
+                let baseG = 50 + 30 * heightFactor; // Darker Green
+                let baseB = 80 + 60 * heightFactor; // Darker Blue (still violet-ish)
+                data[pixelIndex] = Math.floor(baseR + 15 * val);
+                data[pixelIndex + 1] = Math.floor(baseG + 15 * val);
+                data[pixelIndex + 2] = Math.floor(baseB + 25 * val);
                 data[pixelIndex + 3] = 255;
             }
         }
