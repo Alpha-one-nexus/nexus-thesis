@@ -198,17 +198,20 @@
 </script>
 
     
-<h1 id="kimm-header" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 4.8em; font-weight: 900; letter-spacing: 4px; margin-top: 40px; margin-bottom: 0; text-align: center;">
-    <span class="kimm-letter" style="--rot: -5deg; --color1: #ff8ae2; --color2: #8ae2ff;">K</span>
-    <span class="kimm-letter" style="--rot: 4deg; --color1: #8ae2ff; --color2: #ffd700;">I</span>
-    <span class="kimm-letter" style="--rot: -3deg; --color1: #ffd700; --color2: #ff8ae2;">M</span>
-    <span class="kimm-letter" style="--rot: 6deg; --color1: #ff8ae2; --color2: #00ffcc;">M</span>
-    <span class="kimm-letter" style="--rot: -4deg; --color1: #00ffcc; --color2: #ff8ae2;">&nbsp;</span>
-    <span class="kimm-letter" style="--rot: 5deg; --color1: #ff8ae2; --color2: #ffd700;">B</span>
-    <span class="kimm-letter" style="--rot: -6deg; --color1: #ffd700; --color2: #8ae2ff;">Y</span>
-    <span class="kimm-letter" style="--rot: 3deg; --color1: #8ae2ff; --color2: #ff8ae2;">E</span>
-    <span class="kimm-letter" style="--rot: -5deg; --color1: #ff8ae2; --color2: #00ffcc;">R</span>
-    <span class="kimm-letter" style="--rot: 4deg; --color1: #00ffcc; --color2: #ffd700;">S</span>
+<h1 id="kimm-header" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; text-align: center; margin-top: 40px; margin-bottom: 10px; line-height: 0.95;">
+    <div style="display: block; font-size: clamp(3.2em, 13vw, 6.2em); font-weight: 900; letter-spacing: 4px;">
+        <span class="kimm-letter" style="--rot: -6deg; --color1: #ff8ae2; --color2: #8ae2ff; transform: rotate(var(--rot)) translateY(-6px);">K</span>
+        <span class="kimm-letter" style="--rot: 5deg; --color1: #8ae2ff; --color2: #ffd700; transform: rotate(var(--rot)) translateY(6px);">I</span>
+        <span class="kimm-letter" style="--rot: -4deg; --color1: #ffd700; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(-4px);">M</span>
+        <span class="kimm-letter" style="--rot: 7deg; --color1: #ff8ae2; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(8px);">M</span>
+    </div>
+    <div style="display: block; font-size: clamp(3.0em, 12vw, 5.8em); font-weight: 900; letter-spacing: 5px; margin-top: 6px;">
+        <span class="kimm-letter" style="--rot: 6deg; --color1: #ff8ae2; --color2: #ffd700; transform: rotate(var(--rot)) translateY(4px);">B</span>
+        <span class="kimm-letter" style="--rot: -7deg; --color1: #ffd700; --color2: #8ae2ff; transform: rotate(var(--rot)) translateY(-8px);">Y</span>
+        <span class="kimm-letter" style="--rot: 4deg; --color1: #8ae2ff; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(5px);">E</span>
+        <span class="kimm-letter" style="--rot: -6deg; --color1: #ff8ae2; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(-5px);">R</span>
+        <span class="kimm-letter" style="--rot: 7deg; --color1: #00ffcc; --color2: #ffd700; transform: rotate(var(--rot)) translateY(7px);">S</span>
+    </div>
 </h1>
 <style>
 @keyframes kimmColor {
@@ -216,17 +219,22 @@
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
 }
-.kimm-letter {
-    display: inline-block;
-    transform: rotate(var(--rot));
-    background: linear-gradient(90deg, var(--color1), var(--color2), var(--color1));
-    background-size: 200% 200%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: kimmColor 4s ease infinite;
-    text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-}
+        .kimm-letter {
+            display: inline-block;
+            font-weight: 900;
+            -webkit-text-stroke: 4px rgba(255, 255, 255, 0.75);
+            paint-order: stroke fill;
+            background: linear-gradient(90deg, var(--color1), var(--color2), var(--color1));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: kimmColor 4s ease infinite;
+            filter:
+                drop-shadow(0 0 14px rgba(255, 255, 255, 0.65))
+                drop-shadow(0 5px 10px rgba(0, 0, 0, 0.85));
+        }
+
 </style>
 
     <h2>Emotionalism Extraordinaire</h2>
