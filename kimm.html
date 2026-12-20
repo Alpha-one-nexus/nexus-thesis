@@ -262,9 +262,9 @@
             top: -22px;
             left: 50%;
             transform: translateX(-50%);
-            width: 14px;
-            height: 24px;
-            border-radius: 50% 50% 0 0;
+            width: 0;
+            height: 0;
+            opacity: 0;
             background: #00ffcc;
             box-shadow: 0 0 16px #00ffcc, 0 0 28px #8ae2ff;
         }
@@ -452,6 +452,36 @@
             font-weight: 700;
             line-height: 1.55;
             text-shadow: 0 0 10px rgba(138, 226, 255, 0.5);
+        }
+    
+        .martian-antenna {
+            position: absolute;
+            top: -58px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: clamp(44px, 12vw, 64px);
+            height: auto;
+            filter: drop-shadow(0 0 10px #00ffcc) drop-shadow(0 0 20px #8ae2ff);
+            animation: antennaPulse 2.2s ease-in-out infinite;
+            transform-origin: 50% 95%;
+            z-index: 4;
+        }
+        @keyframes antennaPulse {
+            0%, 100% { transform: translateX(-50%) scale(1) rotate(-2deg); filter: drop-shadow(0 0 10px #00ffcc) drop-shadow(0 0 20px #8ae2ff); }
+            50% { transform: translateX(-50%) scale(1.08) rotate(2deg); filter: drop-shadow(0 0 18px #00ffcc) drop-shadow(0 0 34px #8ae2ff); }
+        }
+        .bobble-mouth-talk {
+            transform-origin: 50% 50%;
+            transform-box: fill-box;
+            animation: talkMouth 5.2s ease-in-out infinite;
+        }
+        .bobblehead.speaking .bobble-mouth-talk {
+            animation: activeTalk 0.18s ease-in-out infinite;
+            opacity: 1;
+        }
+        @keyframes activeTalk {
+            0%, 100% { transform: scaleY(0.45) scaleX(0.95); opacity: 1; }
+            50% { transform: scaleY(1.08) scaleX(1.05); opacity: 1; }
         }
     </style>
 </head>
@@ -1159,6 +1189,12 @@
     <div class="bobblehead-layout">
         <div class="bobblehead-stage">
         <div class="bobblehead">
+            <svg class="martian-antenna" viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 30 68 C 30 48, 18 42, 18 28 C 18 14, 32 10, 38 18 C 42 24, 38 34, 30 32 C 24 30, 24 22, 28 20"
+                      fill="none" stroke="#00ffcc" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="28" cy="19" r="6" fill="#00ffcc"/>
+                <circle cx="28" cy="19" r="3" fill="#ffffff" opacity="0.8"/>
+            </svg>
             <div class="bobble-eyes">
                 <div class="bobble-eye"></div>
                 <div class="bobble-eye"></div>
@@ -1177,7 +1213,7 @@
     </div>
         <div class="assistant-bubble">
             <h4>Hello! I'm Kimm's Gallery Assistant</h4>
-            <p>In the future, I will be able to talk with you, follow you around the gallery, explain each artwork, and help you if you're ever interested in purchasing something!</p>
+            <p id="assistant-speech-text" data-full-text="In the future, I will be able to talk with you, follow you around the gallery, explain each artwork, and help you if you're ever interested in purchasing something!"></p>
         </div>
     </div>
 
@@ -1247,6 +1283,91 @@
     <p style="margin-top: 10px;">All artwork, images, and original content on this page are the exclusive intellectual property of Kimm Byers. Unauthorized reproduction or distribution is strictly prohibited.</p>
     <p style="margin-top: 10px; font-style: italic;">Digital Gallery hosted by the Nexus Sovereign Foundation.</p>
 </footer>
+
+
+<script>
+(function() {
+    const textEl = document.getElementById('assistant-speech-text');
+    const bobble = document.querySelector('.bobblehead');
+    if (!textEl || !bobble) return;
+
+    const fullText = textEl.getAttribute('data-full-text') || textEl.textContent.trim();
+    if (!fullText) return;
+
+    let idx = 0;
+    let typing = false;
+
+    function startTyping() {
+        if (typing) return;
+        typing = true;
+        textEl.textContent = '';
+        idx = 0;
+        bobble.classList.add('speaking');
+
+        const interval = setInterval(() => {
+            if (idx < fullText.length) {
+                textEl.textContent += fullText[idx];
+                // brief pause on spaces/punctuation for natural rhythm
+                const ch = fullText[idx];
+                idx++;
+                if (ch === ' ' || ch === ',' || ch === '.' || ch === '!') {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        const next = setInterval(step, 28);
+                    }, 140);
+                }
+            } else {
+                clearInterval(interval);
+                bobble.classList.remove('speaking');
+                typing = false;
+            }
+        }, 28);
+
+        function step() {} // placeholder for nested timing if needed
+    }
+
+    // Simpler robust char-by-char with jitter + mouth sync
+    function runSpeech() {
+        if (typing) return;
+        typing = true;
+        textEl.textContent = '';
+        bobble.classList.add('speaking');
+        let i = 0;
+        function tick() {
+            if (i < fullText.length) {
+                const ch = fullText[i];
+                textEl.textContent += ch;
+                i++;
+                let delay = 32;
+                if (ch === ' ' ) delay = 65;
+                if (ch === ',' ) delay = 160;
+                if (ch === '.' || ch === '!' ) delay = 240;
+                // tiny mouth rhythm pulse
+                bobble.style.setProperty('--talk-step', (i % 2));
+                setTimeout(tick, delay);
+            } else {
+                bobble.classList.remove('speaking');
+                typing = false;
+            }
+        }
+        tick();
+    }
+
+    // Start when scrolled into view once, then repeat softly every 18s
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && !typing) {
+                runSpeech();
+            }
+        });
+    }, { threshold: 0.4 });
+
+    observer.observe(document.querySelector('.bobblehead-layout'));
+    setInterval(() => {
+        if (!typing) runSpeech();
+    }, 18000);
+})();
+</script>
 
 </body>
 </html>
