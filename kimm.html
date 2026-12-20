@@ -300,9 +300,10 @@
         }
         .bobble-smile {
             position: absolute;
-            bottom: 22%;
+            bottom: 18%;
             left: 50%;
             transform: translateX(-50%);
+            transform-origin: 50% 52%;
             width: 56%;
             height: auto;
             filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
@@ -325,8 +326,12 @@
         }
 
         @keyframes talkMouth {
-            0%, 100% { transform: scaleY(0.85) translateY(0px); }
-            25% { transform: scaleY(1.25) translateY(2px); }
+            0%, 100% { transform: translateX(-50%) scaleY(0.72); }
+            25% { transform: translateX(-50%) scaleY(1.22); }
+            50% { transform: translateX(-50%) scaleY(0.58); }
+            75% { transform: translateX(-50%) scaleY(1.12); }
+        }
+        25% { transform: scaleY(1.25) translateY(2px); }
             50% { transform: scaleY(0.65) translateY(-1px); }
             75% { transform: scaleY(1.15) translateY(1px); }
         }
@@ -1066,9 +1071,11 @@
                 <div class="bobble-eye"></div>
                 <div class="bobble-eye"></div>
             </div>
-            <svg class="bobble-smile" viewBox="0 0 100 45" xmlns="http://www.w3.org/2000/svg">
-                <path d="M 10 12 Q 50 52 90 12" fill="none" stroke="#111111" stroke-width="7" stroke-linecap="round"/>
-                <path d="M 10 12 Q 50 52 90 12" fill="none" stroke="#ffd700" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+            <svg class="bobble-smile" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
+                <!-- Outer happy smile arc -->
+                <path d="M 20 18 Q 50 54 80 18" fill="none" stroke="#ffd700" stroke-width="5" stroke-linecap="round"/>
+                <!-- Inner round talking mouth oval -->
+                <ellipse class="bobble-mouth-inner" cx="50" cy="31" rx="16" ry="12" fill="#2a0800" stroke="#111" stroke-width="3"/>
             </svg>
         </div>
         <div class="bobble-caption">Hi! I'm Kimm's Gallery Buddy</div>
