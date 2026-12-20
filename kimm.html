@@ -384,6 +384,75 @@
             transform-box: fill-box;
             animation: talkMouth 5.2s ease-in-out infinite;
         }
+    
+        .bobblehead-layout {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(16px, 4vw, 34px);
+            flex-wrap: wrap;
+            margin: 48px auto 24px auto;
+            max-width: 860px;
+            padding: 0 14px;
+        }
+        .bobblehead-layout .bobblehead-stage {
+            margin: 0;
+            flex: 0 0 auto;
+        }
+        .bobblehead-layout .bobble-caption,
+        .bobblehead-layout .bobble-sub {
+            display: none;
+        }
+        .assistant-bubble {
+            position: relative;
+            flex: 1 1 280px;
+            max-width: 480px;
+            background: rgba(22, 27, 34, 0.85);
+            border: 2px solid #ffd700;
+            border-radius: 18px;
+            padding: 20px 22px;
+            text-align: left;
+            box-shadow: 0 0 24px rgba(255, 153, 0, 0.45), inset 0 0 14px rgba(255, 215, 0, 0.12);
+            color: #ffffff;
+        }
+        .assistant-bubble::before {
+            content: "";
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%) rotate(45deg);
+            width: 18px;
+            height: 18px;
+            background: rgba(22, 27, 34, 0.95);
+            border-left: 2px solid #ffd700;
+            border-bottom: 2px solid #ffd700;
+        }
+        @media (max-width: 640px) {
+            .assistant-bubble::before {
+                left: 50%;
+                top: -10px;
+                transform: translateX(-50%) rotate(45deg);
+                border-left: 2px solid #ffd700;
+                border-top: 2px solid #ffd700;
+                border-bottom: none;
+            }
+        }
+        .assistant-bubble h4 {
+            margin: 0 0 10px 0;
+            color: #ffd700;
+            font-size: clamp(1.15em, 3.6vw, 1.5em);
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.75);
+        }
+        .assistant-bubble p {
+            margin: 0;
+            color: #8ae2ff;
+            font-size: clamp(1.0em, 3.1vw, 1.25em);
+            font-weight: 700;
+            line-height: 1.55;
+            text-shadow: 0 0 10px rgba(138, 226, 255, 0.5);
+        }
     </style>
 </head>
 <body>
@@ -1087,7 +1156,8 @@
 </div>
 
     
-    <div class="bobblehead-stage">
+    <div class="bobblehead-layout">
+        <div class="bobblehead-stage">
         <div class="bobblehead">
             <div class="bobble-eyes">
                 <div class="bobble-eye"></div>
@@ -1104,6 +1174,11 @@
         </div>
         <div class="bobble-caption">Hi! I'm Kimm's Gallery Buddy</div>
         <div class="bobble-sub">Scroll down to commission or purchase artwork below!</div>
+    </div>
+        <div class="assistant-bubble">
+            <h4>Hello! I'm Kimm's Gallery Assistant</h4>
+            <p>In the future, I will be able to talk with you, follow you around the gallery, explain each artwork, and help you if you're ever interested in purchasing something!</p>
+        </div>
     </div>
 
     <div class="contact-box" style="border: 2px solid #ff9900; box-shadow: 0 0 28px rgba(255, 153, 0, 0.45); padding: 36px 26px;">
