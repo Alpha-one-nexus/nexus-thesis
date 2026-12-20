@@ -326,8 +326,18 @@
         }
 
         @keyframes talkMouth {
-            0%, 100% { transform: translateX(-50%) scaleY(0.72); }
-            25% { transform: translateX(-50%) scaleY(1.22); }
+            0%, 72%, 100% { transform: translateX(-50%) scaleY(0) scaleX(0.85); opacity: 0; }
+            76% { transform: translateX(-50%) scaleY(1) scaleX(1); opacity: 1; }
+            80% { transform: translateX(-50%) scaleY(0.35) scaleX(0.95); opacity: 1; }
+            84% { transform: translateX(-50%) scaleY(0.95) scaleX(1.05); opacity: 1; }
+            88% { transform: translateX(-50%) scaleY(0.4) scaleX(0.95); opacity: 1; }
+            92% { transform: translateX(-50%) scaleY(0) scaleX(0.85); opacity: 0; }
+        }
+        @keyframes subtleSmileBob {
+            0%, 100% { transform: translateX(-50%) scaleY(1); }
+            50% { transform: translateX(-50%) scaleY(1.04); }
+        }
+        25% { transform: translateX(-50%) scaleY(1.22); }
             50% { transform: translateX(-50%) scaleY(0.58); }
             75% { transform: translateX(-50%) scaleY(1.12); }
         }
@@ -352,7 +362,7 @@
             animation-delay: 0.6s;
         }
         .bobble-smile {
-            animation: talkMouth 0.85s ease-in-out infinite;
+            animation: subtleSmileBob 3s ease-in-out infinite;
             transform-origin: 50% 40%;
         }
         .bobblehead::before {
@@ -361,6 +371,12 @@
         .contact-box {
             box-sizing: border-box;
             width: 100%;
+        }
+    
+        .bobble-mouth-talk {
+            transform-origin: 50% 35%;
+            transform-box: fill-box;
+            animation: talkMouth 5.2s ease-in-out infinite;
         }
     </style>
 </head>
@@ -1071,11 +1087,10 @@
                 <div class="bobble-eye"></div>
                 <div class="bobble-eye"></div>
             </div>
-            <svg class="bobble-smile" viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
-                <!-- Outer happy smile arc -->
-                <path d="M 20 18 Q 50 54 80 18" fill="none" stroke="#ffd700" stroke-width="5" stroke-linecap="round"/>
-                <!-- Inner round talking mouth oval -->
-                <ellipse class="bobble-mouth-inner" cx="50" cy="31" rx="16" ry="12" fill="#2a0800" stroke="#111" stroke-width="3"/>
+            <svg class="bobble-smile" viewBox="0 0 100 55" xmlns="http://www.w3.org/2000/svg">
+                <path class="bobble-mouth-base" d="M 22 18 Q 50 48 78 18" fill="none" stroke="#1a0800" stroke-width="6.5" stroke-linecap="round"/>
+                <path class="bobble-mouth-glow" d="M 22 18 Q 50 48 78 18" fill="none" stroke="#ffd700" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+                <ellipse class="bobble-mouth-talk" cx="50" cy="30" rx="15" ry="7" fill="#1a0800"/>
             </svg>
         </div>
         <div class="bobble-caption">Hi! I'm Kimm's Gallery Buddy</div>
