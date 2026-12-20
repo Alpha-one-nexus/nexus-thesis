@@ -226,41 +226,68 @@
             0%, 100% { opacity: 1; transform: translate(0, 0) rotate(30deg); }
             50% { opacity: 0.2; transform: translate(-6px, 8px) rotate(30deg); }
         }
-        .cta-contact-wrap {
-            position: relative;
+        .bobblehead-stage {
             text-align: center;
-            margin: 55px auto 25px auto;
-            padding: 105px 10px 20px 10px;
+            margin: 48px auto 24px auto;
             max-width: 920px;
-            min-height: 240px;
+            position: relative;
+        }
+        @keyframes bobble {
+            0%, 100% { transform: rotate(-4deg) translateY(0px); }
+            50% { transform: rotate(4deg) translateY(-8px); }
         }
         @keyframes blinkEyes {
             0%, 90%, 100% { transform: scaleY(1); }
             95% { transform: scaleY(0.08); }
         }
-        @keyframes floatArrow {
-            0%, 100% { opacity: 1; transform: translateY(0px); }
-            50% { opacity: 0.25; transform: translateY(10px); }
+        .bobblehead {
+            display: inline-block;
+            position: relative;
+            width: clamp(150px, 42vw, 220px);
+            height: clamp(150px, 42vw, 220px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 35%, #ffe066 0%, #ff9900 58%, #ff4500 100%);
+            border: 4px solid #ffd700;
+            box-shadow:
+                0 0 30px rgba(255, 165, 0, 0.85),
+                0 0 60px rgba(255, 100, 0, 0.45),
+                inset 0 -14px 26px rgba(0, 0, 0, 0.25);
+            animation: bobble 2.8s ease-in-out infinite;
+            transform-origin: 50% 90%;
         }
-        .cta-eyes {
+        .bobblehead::before {
+            /* funky little antenna / curl */
+            content: "";
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 24px;
+            border-radius: 50% 50% 0 0;
+            background: #00ffcc;
+            box-shadow: 0 0 16px #00ffcc, 0 0 28px #8ae2ff;
+        }
+        .bobble-eyes {
             display: flex;
             justify-content: center;
-            gap: clamp(20px, 7vw, 48px);
-            margin-bottom: 22px;
-            position: relative;
-            z-index: 2;
+            gap: clamp(18px, 6vw, 34px);
+            position: absolute;
+            top: 30%;
+            left: 0;
+            right: 0;
         }
-        .cta-eye {
-            width: clamp(34px, 9vw, 58px);
-            height: clamp(34px, 9vw, 58px);
+        .bobble-eye {
+            width: clamp(30px, 8.5vw, 46px);
+            height: clamp(30px, 8.5vw, 46px);
             border-radius: 50%;
-            background: radial-gradient(circle at 50% 55%, #ffd700 0%, #ff9900 55%, #e64500 88%, #b31b00 100%), radial-gradient(circle at 30% 40%, rgba(255, 0, 0, 0.35) 0%, transparent 25%), radial-gradient(circle at 70% 60%, rgba(255, 0, 0, 0.35) 0%, transparent 25%);
+            background: radial-gradient(circle at 50% 55%, #ffd700 0%, #ff9900 55%, #e64500 88%, #b31b00 100%);
             border: 3px solid #ffd700;
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.95), 0 0 34px rgba(255, 153, 0, 0.65);
+            box-shadow: 0 0 18px rgba(255, 215, 0, 0.95), 0 0 30px rgba(255, 153, 0, 0.65);
             position: relative;
             animation: blinkEyes 3.4s infinite;
         }
-        .cta-eye::after {
+        .bobble-eye::after {
             content: "";
             position: absolute;
             width: 44%;
@@ -271,39 +298,30 @@
             left: 50%;
             transform: translateX(-50%);
         }
-        .cta-smile-title {
-            position: relative;
-            z-index: 2;
-            font-size: clamp(1.8em, 6.2vw, 3.3em);
-            font-weight: 900;
-            letter-spacing: 0px;
-            color: #ffb800;
-            text-shadow: 0 0 20px rgba(255, 184, 0, 1.0), 0 0 40px rgba(255, 153, 0, 0.75), 0 0 60px rgba(255, 100, 0, 0.45);
-            animation: blinkOrange 1.6s ease-in-out infinite;
-            line-height: 1.1;
-            display: flex;
-            justify-content: center;
-            flex-wrap: nowrap;
-            white-space: nowrap;
-        }
-        .cta-smile-title span {
-            display: inline-block;
-            transform: translateY(var(--fy, 0px)) rotate(var(--fr, 0deg));
-        }
-        .cta-arrow-zone {
+        .bobble-smile {
             position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 1;
+            bottom: 22%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56%;
+            height: auto;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
         }
-        .cta-arrow {
-            position: absolute;
-            color: #fff04d;
-            font-size: clamp(2.5em, 8.0vw, 4.4em);
+        .bobble-caption {
+            margin-top: 18px;
+            color: #ffd700;
+            font-size: clamp(1.15em, 3.8vw, 1.55em);
             font-weight: 900;
-            line-height: 1;
-            text-shadow: 0 0 18px rgba(255, 240, 77, 1.0), 0 0 32px rgba(255, 200, 0, 0.85), 0 0 44px rgba(255, 140, 0, 0.55);
-            animation: floatArrow 1.5s ease-in-out infinite;
+            letter-spacing: 1px;
+            text-shadow: 0 0 14px rgba(255, 215, 0, 0.8);
+        }
+        .bobble-sub {
+            margin-top: 6px;
+            color: #8ae2ff;
+            font-size: clamp(0.95em, 3.0vw, 1.2em);
+            font-style: italic;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(138, 226, 255, 0.6);
         }
 </style>
 </head>
@@ -1008,13 +1026,19 @@
 </div>
 
     
-    <div class="cta-contact-wrap">
-        <div class="cta-arrow-zone"><span class="cta-arrow" style="top: 18%; left: 5%; animation-delay:0.0s;">⬇</span><span class="cta-arrow" style="top: 44%; left: 3%; animation-delay:0.25s;">↘</span><span class="cta-arrow" style="top: 34%; left: 14%; animation-delay:0.5s;">⬇</span><span class="cta-arrow" style="top: 88%; left: 22%; animation-delay:0.15s;">⬇</span><span class="cta-arrow" style="top: 92%; left: 38%; animation-delay:0.4s;">⬇</span><span class="cta-arrow" style="top: 94%; left: 50%; animation-delay:0.1s;">↓</span><span class="cta-arrow" style="top: 92%; left: 62%; animation-delay:0.6s;">⬇</span><span class="cta-arrow" style="top: 88%; left: 78%; animation-delay:0.3s;">⬇</span><span class="cta-arrow" style="top: 34%; right: 14%; animation-delay:0.45s;">⬇</span><span class="cta-arrow" style="top: 44%; right: 3%; animation-delay:0.2s;">↙</span><span class="cta-arrow" style="top: 18%; right: 5%; animation-delay:0.55s;">⬇</span></div>
-        <div class="cta-eyes">
-            <div class="cta-eye"></div>
-            <div class="cta-eye"></div>
+    <div class="bobblehead-stage">
+        <div class="bobblehead">
+            <div class="bobble-eyes">
+                <div class="bobble-eye"></div>
+                <div class="bobble-eye"></div>
+            </div>
+            <svg class="bobble-smile" viewBox="0 0 100 45" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 10 12 Q 50 52 90 12" fill="none" stroke="#111111" stroke-width="7" stroke-linecap="round"/>
+                <path d="M 10 12 Q 50 52 90 12" fill="none" stroke="#ffd700" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+            </svg>
         </div>
-        <div class="cta-smile-title"><span style="--fy:-48px; --fr:-30deg;">C</span><span style="--fy:-32px; --fr:-25deg;">O</span><span style="--fy:-18px; --fr:-20deg;">N</span><span style="--fy:-6px; --fr:-15deg;">T</span><span style="--fy:4px; --fr:-10deg;">A</span><span style="--fy:12px; --fr:-6deg;">C</span><span style="--fy:18px; --fr:-3deg;">T</span><span style="width:0.35em;">&nbsp;</span><span style="--fy:24px; --fr:0deg;">T</span><span style="--fy:26px; --fr:0deg;">H</span><span style="--fy:24px; --fr:0deg;">E</span><span style="width:0.35em;">&nbsp;</span><span style="--fy:18px; --fr:3deg;">A</span><span style="--fy:12px; --fr:6deg;">R</span><span style="--fy:4px; --fr:10deg;">T</span><span style="--fy:-6px; --fr:15deg;">I</span><span style="--fy:-18px; --fr:20deg;">S</span><span style="--fy:-32px; --fr:25deg;">T</span><span style="width:0.35em;">&nbsp;</span><span style="--fy:-42px; --fr:28deg;">H</span><span style="--fy:-48px; --fr:30deg;">E</span><span style="--fy:-52px; --fr:32deg;">R</span><span style="--fy:-56px; --fr:34deg;">E</span></div>
+        <div class="bobble-caption">Hi! I'm Kimm's Gallery Buddy</div>
+        <div class="bobble-sub">Scroll down to commission or purchase artwork below!</div>
     </div>
 
     <div class="contact-box" style="border: 2px solid #ff9900; box-shadow: 0 0 28px rgba(255, 153, 0, 0.45); padding: 36px 26px;">
