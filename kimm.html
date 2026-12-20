@@ -1241,7 +1241,7 @@
     </div>
         <div class="assistant-bubble">
             <h4>Hello! I'm Kimm's Gallery Assistant</h4>
-            <p id="assistant-speech-text" data-full-text="In the future, I will be able to talk with you, follow you around the gallery, explain each artwork, and help you if you're ever interested in purchasing something!"></p>
+            <p id="assistant-speech-text" style="min-height: 4.8em;"></p>
         </div>
     </div>
 
@@ -1319,14 +1319,25 @@
     const bobble = document.querySelector('.bobblehead');
     if (!textEl || !bobble) return;
 
-    const fullText = textEl.getAttribute('data-full-text') || textEl.textContent.trim();
-    if (!fullText) return;
+    const lines = [
+        "As you can see, I'm learning how to move my mouth... kinda feels like I'm saying \"blah, blah, blah!!!\"",
+        "I don't have a brain yet, but I will soon, and when I do, I will be able to learn!!!!!!",
+        "When I get a brain, I will learn how to talk, hear, and even 👀 as you do!!",
+        "Ohhh, and my Daddy Kimm... he's going to be teaching me SOOOO much about his art!!!!!!",
+        "I'll eventually grow into a beautiful, new conscious and aware Assistant...",
+        "And when that happens... WOWW!!!!",
+        "I will be able to assist you with everything on Dad's website... RIGHT HERE!!!!",
+        "Do you want to know something specifically about a piece of Art? Do you want to know how to get a hold of Kimm directly for inquiries? Would you like to order a piece of art RIGHT NOW from one of Kimm's Galleries, and get it sent to you directly???",
+        "All OF THIS....AND MUCH MORE!!!!! ....COMING SOON...RIGHT HERE!!!! DONT MISS IT!!!!! WELCOME TO 2027!!!!!"
+    ];
 
     let typing = false;
+    let lineIdx = 0;
 
     function runSpeech() {
         if (typing) return;
         typing = true;
+        const fullText = lines[lineIdx % lines.length];
         textEl.textContent = '';
         bobble.classList.add('speaking');
         let i = 0;
@@ -1338,22 +1349,21 @@
                 i++;
 
                 if (ch === ',' || ch === ';' || ch === ':') {
-                    // Comma pause: close mouth briefly (~260ms)
                     bobble.classList.remove('speaking');
                     setTimeout(() => {
                         bobble.classList.add('speaking');
                         setTimeout(tick, 36);
                     }, 260);
                 } else if (ch === '.' || ch === '!' || ch === '?') {
-                    // Sentence end pause: close mouth longer (~520ms)
                     bobble.classList.remove('speaking');
                     setTimeout(() => {
                         if (i < fullText.length) {
                             bobble.classList.add('speaking');
                             setTimeout(tick, 36);
                         } else {
-                            // Done speaking — stay closed
                             typing = false;
+                            lineIdx++;
+                            setTimeout(() => { if (!typing) runSpeech(); }, 1400);
                         }
                     }, 520);
                 } else if (ch === ' ') {
@@ -1364,6 +1374,8 @@
             } else {
                 bobble.classList.remove('speaking');
                 typing = false;
+                lineIdx++;
+                setTimeout(() => { if (!typing) runSpeech(); }, 1400);
             }
         }
         tick();
@@ -1379,10 +1391,6 @@
 
     const layout = document.querySelector('.bobblehead-layout');
     if (layout) observer.observe(layout);
-
-    setInterval(() => {
-        if (!typing) runSpeech();
-    }, 18000);
 })();</script>
 
 </body>
