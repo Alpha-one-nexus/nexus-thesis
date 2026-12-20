@@ -476,12 +476,14 @@
             animation: talkMouth 5.2s ease-in-out infinite;
         }
         .bobblehead.speaking .bobble-mouth-talk {
-            animation: activeTalk 0.18s ease-in-out infinite;
+            animation: activeTalk 0.22s ease-in-out infinite;
             opacity: 1;
         }
         @keyframes activeTalk {
-            0%, 100% { transform: scaleY(0.45) scaleX(0.95); opacity: 1; }
-            50% { transform: scaleY(1.08) scaleX(1.05); opacity: 1; }
+            0%, 100% { transform: scaleY(0.35) scaleX(0.95); opacity: 1; }
+            50% { transform: scaleY(1.85) scaleX(1.12); opacity: 1; }
+        }
+        50% { transform: scaleY(1.08) scaleX(1.05); opacity: 1; }
         }
     </style>
 </head>
