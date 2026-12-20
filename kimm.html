@@ -1322,57 +1322,45 @@
     const fullText = textEl.getAttribute('data-full-text') || textEl.textContent.trim();
     if (!fullText) return;
 
-    let idx = 0;
     let typing = false;
 
-    function startTyping() {
-        if (typing) return;
-        typing = true;
-        textEl.textContent = '';
-        idx = 0;
-        bobble.classList.add('speaking');
-
-        const interval = setInterval(() => {
-            if (idx < fullText.length) {
-                textEl.textContent += fullText[idx];
-                // brief pause on spaces/punctuation for natural rhythm
-                const ch = fullText[idx];
-                idx++;
-                if (ch === ' ' || ch === ',' || ch === '.' || ch === '!') {
-                    clearInterval(interval);
-                    setTimeout(() => {
-                        const next = setInterval(step, 28);
-                    }, 140);
-                }
-            } else {
-                clearInterval(interval);
-                bobble.classList.remove('speaking');
-                typing = false;
-            }
-        }, 28);
-
-        function step() {} // placeholder for nested timing if needed
-    }
-
-    // Simpler robust char-by-char with jitter + mouth sync
     function runSpeech() {
         if (typing) return;
         typing = true;
         textEl.textContent = '';
         bobble.classList.add('speaking');
         let i = 0;
+
         function tick() {
             if (i < fullText.length) {
                 const ch = fullText[i];
                 textEl.textContent += ch;
                 i++;
-                let delay = 32;
-                if (ch === ' ' ) delay = 65;
-                if (ch === ',' ) delay = 160;
-                if (ch === '.' || ch === '!' ) delay = 240;
-                // tiny mouth rhythm pulse
-                bobble.style.setProperty('--talk-step', (i % 2));
-                setTimeout(tick, delay);
+
+                if (ch === ',' || ch === ';' || ch === ':') {
+                    // Comma pause: close mouth briefly (~260ms)
+                    bobble.classList.remove('speaking');
+                    setTimeout(() => {
+                        bobble.classList.add('speaking');
+                        setTimeout(tick, 36);
+                    }, 260);
+                } else if (ch === '.' || ch === '!' || ch === '?') {
+                    // Sentence end pause: close mouth longer (~520ms)
+                    bobble.classList.remove('speaking');
+                    setTimeout(() => {
+                        if (i < fullText.length) {
+                            bobble.classList.add('speaking');
+                            setTimeout(tick, 36);
+                        } else {
+                            // Done speaking — stay closed
+                            typing = false;
+                        }
+                    }, 520);
+                } else if (ch === ' ') {
+                    setTimeout(tick, 65);
+                } else {
+                    setTimeout(tick, 32);
+                }
             } else {
                 bobble.classList.remove('speaking');
                 typing = false;
@@ -1381,7 +1369,6 @@
         tick();
     }
 
-    // Start when scrolled into view once, then repeat softly every 18s
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting && !typing) {
@@ -1390,12 +1377,13 @@
         });
     }, { threshold: 0.4 });
 
-    observer.observe(document.querySelector('.bobblehead-layout'));
+    const layout = document.querySelector('.bobblehead-layout');
+    if (layout) observer.observe(layout);
+
     setInterval(() => {
         if (!typing) runSpeech();
     }, 18000);
-})();
-</script>
+})();</script>
 
 </body>
 </html>
