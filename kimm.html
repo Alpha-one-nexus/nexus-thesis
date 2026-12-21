@@ -505,6 +505,110 @@
             45% { transform: scaleY(1.12); }
             75% { transform: scaleY(0.72); }
         }
+    
+        .bobblehead {
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        .bobblehead:active {
+            transform: scale(0.95) rotate(-3deg);
+        }
+        @keyframes happyBounce {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            35% { transform: translateY(-18px) rotate(-7deg) scale(1.06); }
+            65% { transform: translateY(-6px) rotate(5deg) scale(1.02); }
+        }
+        .bobblehead.bounce {
+            animation: happyBounce 0.55s ease-in-out;
+        }
+        .bobble-shadow {
+            position: absolute;
+            bottom: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 16px;
+            background: radial-gradient(ellipse at center, rgba(0,0,0,0.55) 0%, transparent 72%);
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .bobble-arm {
+            position: absolute;
+            width: clamp(26px, 7vw, 40px);
+            height: clamp(18px, 5vw, 28px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 40%, #ffe066 0%, #ff9900 70%, #ff4500 100%);
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 12px rgba(255, 165, 0, 0.8);
+            z-index: 3;
+        }
+        .bobble-arm.left {
+            left: -14px;
+            top: 54%;
+            transform: rotate(-18deg);
+            animation: armWaveLeft 2.6s ease-in-out infinite;
+        }
+        .bobble-arm.right {
+            right: -14px;
+            top: 56%;
+            transform: rotate(18deg);
+            animation: armWaveRight 2.6s ease-in-out infinite;
+        }
+        @keyframes armWaveLeft {
+            0%, 100% { transform: rotate(-18deg) translateY(0); }
+            50% { transform: rotate(-34deg) translateY(-4px); }
+        }
+        @keyframes armWaveRight {
+            0%, 100% { transform: rotate(18deg) translateY(0); }
+            50% { transform: rotate(34deg) translateY(-4px); }
+        }
+        .bobble-palette {
+            position: absolute;
+            right: -22px;
+            bottom: 14px;
+            width: clamp(30px, 8vw, 44px);
+            height: clamp(22px, 6vw, 32px);
+            border-radius: 50%;
+            background: #f5deb3;
+            border: 2px solid #d2a679;
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.6);
+            z-index: 4;
+        }
+        .bobble-palette::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            background:
+                radial-gradient(circle at 25% 35%, #ff3b5c 3px, transparent 4px),
+                radial-gradient(circle at 55% 25%, #00ffcc 3px, transparent 4px),
+                radial-gradient(circle at 72% 55%, #ffd700 3px, transparent 4px),
+                radial-gradient(circle at 38% 68%, #8ae2ff 3px, transparent 4px);
+        }
+        .tap-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            font-size: clamp(0.8em, 2.6vw, 1.0em);
+            font-weight: 700;
+            color: #ffd700;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7);
+            opacity: 0.9;
+        }
+        .tap-hint::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ffcc;
+            box-shadow: 0 0 10px #00ffcc;
+            animation: pulseDot 1.6s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 0.4; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.25); }
+        }
     </style>
 </head>
 <body>
@@ -1211,6 +1315,11 @@
     <div class="bobblehead-layout">
         <div class="bobblehead-stage">
         <div class="bobblehead">
+            <div class="bobble-shadow"></div>
+            <div class="bobble-arm left"></div>
+            <div class="bobble-arm right"></div>
+            <div class="bobble-palette" title="Kimm's Palette"></div>
+            
             <svg class="martian-antenna" viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg">
                 <path d="M 30 68 C 30 48, 18 42, 18 28 C 18 14, 32 10, 38 18 C 42 24, 38 34, 30 32 C 24 30, 24 22, 28 20"
                       fill="none" stroke="#00ffcc" stroke-width="5" stroke-linecap="round"/>
@@ -1238,7 +1347,8 @@
         </div>
         <div class="bobble-caption">Hi! I'm Kimm's Gallery Buddy</div>
         <div class="bobble-sub">Scroll down to commission or purchase artwork below!</div>
-    </div>
+        <div class="tap-hint">TAP TO TALK</div>
+        </div>
         <div class="assistant-bubble">
             <h4>Hello! I'm Kimm's Gallery Assistant</h4>
             <p id="assistant-speech-text" style="min-height: 4.8em;"></p>
@@ -1391,6 +1501,19 @@
 
     const layout = document.querySelector('.bobblehead-layout');
     if (layout) observer.observe(layout);
+
+    const bobbleEl = document.querySelector('.bobblehead');
+    if (bobbleEl) {
+        bobbleEl.addEventListener('click', () => {
+            bobbleEl.classList.remove('bounce');
+            void bobbleEl.offsetWidth;
+            bobbleEl.classList.add('bounce');
+            if (!typing) {
+                runSpeech();
+            }
+            setTimeout(() => bobbleEl.classList.remove('bounce'), 650);
+        });
+    }
 })();</script>
 
 </body>
