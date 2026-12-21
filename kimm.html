@@ -664,40 +664,7 @@
             animation: goofyLookRightEye 5.6s ease-in-out infinite;
             animation-delay: 0.18s;
         }
-    
-        /* --- Floating Comet Gallery Buddy --- */
-        .bobblehead {
-            position: fixed !important;
-            top: 0;
-            left: 0;
-            z-index: 9999;
-            pointer-events: auto;
-            will-change: transform;
-            transition: border-radius 0.35s ease, box-shadow 0.35s ease;
-        }
-        .bobblehead.gliding {
-            border-radius: 48% 52% 55% 45% / 42% 46% 54% 58% !important;
-        }
-        .bobblehead.gliding::after {
-            content: "";
-            position: absolute;
-            left: 50%;
-            top: -46%;
-            width: 68%;
-            height: 62%;
-            transform: translateX(-50%);
-            border-radius: 50% 50% 30% 30%;
-            background: radial-gradient(ellipse at bottom, rgba(255, 200, 60, 0.75) 0%, rgba(0, 255, 204, 0.45) 55%, transparent 78%);
-            filter: blur(8px);
-            z-index: -1;
-            pointer-events: none;
-        }
-        /* Keep a placeholder box inside .bobblehead-stage so the bubble layout stays stable */
-        .bobblehead-stage {
-            min-width: clamp(150px, 42vw, 220px);
-            min-height: clamp(150px, 42vw, 220px);
-        }
-    </style>
+</style>
 </head>
 <body>
 
@@ -1601,81 +1568,6 @@
     }
 })();</script>
 
-
-<script>
-(function() {
-    const buddy = document.querySelector('.bobblehead');
-    if (!buddy) return;
-
-    let curX = window.innerWidth * 0.2;
-    let curY = window.innerHeight * 0.6;
-    let targetX = curX;
-    let targetY = curY;
-    let lastScrollY = window.scrollY;
-    let scrollVel = 0;
-    let settleTimer = null;
-    let isMoving = false;
-
-    function sizeBuddy() {
-        const r = buddy.getBoundingClientRect();
-        return { w: r.width || 180, h: r.height || 180 };
-    }
-
-    function onScroll() {
-        const sy = window.scrollY;
-        scrollVel = sy - lastScrollY;
-        lastScrollY = sy;
-
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const progress = Math.min(1, Math.max(0, sy / maxScroll));
-
-        const { w, h } = sizeBuddy();
-        // Alternate gently between lower-left and upper-right so he leads/follows down the long gallery
-        const margin = 14;
-        const availableW = Math.max(0, window.innerWidth - w - margin * 2);
-        const availableH = Math.max(0, window.innerHeight - h - margin * 2);
-
-        // Smooth serpentine path based on scroll progress
-        targetX = margin + availableW * (0.15 + 0.55 * Math.abs(Math.sin(progress * Math.PI * 4)));
-        targetY = margin + availableH * (0.72 - 0.38 * Math.abs(Math.cos(progress * Math.PI * 3)));
-
-        if (!isMoving) {
-            isMoving = true;
-            buddy.classList.add('gliding');
-        }
-        clearTimeout(settleTimer);
-        settleTimer = setTimeout(() => {
-            isMoving = false;
-            buddy.classList.remove('gliding');
-        }, 380);
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', () => onScroll(), { passive: true });
-
-    function animate() {
-        // Smooth exponential lerp — no choppy jumps
-        curX += (targetX - curX) * 0.11;
-        curY += (targetY - curY) * 0.11;
-
-        const angle = Math.max(-18, Math.min(18, scrollVel * 0.45));
-        const stretchY = isMoving ? 1 + Math.min(0.28, Math.abs(scrollVel) * 0.015) : 1;
-        const squeezeX = isMoving ? 1 - Math.min(0.18, Math.abs(scrollVel) * 0.01) : 1;
-
-        buddy.style.transform =
-            `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0) ` +
-            `rotate(${angle.toFixed(1)}deg) ` +
-            `scale(${squeezeX.toFixed(3)}, ${stretchY.toFixed(3)})`;
-
-        // Decay scrollVel smoothly
-        scrollVel *= 0.88;
-        requestAnimationFrame(animate);
-    }
-
-    onScroll();
-    requestAnimationFrame(animate);
-})();
-</script>
 
 </body>
 </html>
