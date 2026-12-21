@@ -664,7 +664,33 @@
             animation: goofyLookRightEye 5.6s ease-in-out infinite;
             animation-delay: 0.18s;
         }
-</style>
+
+        .order-here-btn {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 14px 26px;
+            background: linear-gradient(90deg, #ff9900, #ffd700, #00ffcc, #ff8ae2);
+            background-size: 250% 100%;
+            color: #111111;
+            font-weight: 900;
+            font-size: clamp(1.1em, 3.4vw, 1.4em);
+            letter-spacing: 2px;
+            text-decoration: none;
+            border-radius: 12px;
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 22px rgba(255, 165, 0, 0.75), 0 0 34px rgba(0, 255, 204, 0.35);
+            animation: orderGlow 3s ease-in-out infinite;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.4);
+        }
+        .order-here-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.95), 0 0 44px rgba(0, 255, 204, 0.55);
+        }
+        @keyframes orderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+    </style>
 </head>
 <body>
 
@@ -1404,6 +1430,8 @@
         <div class="assistant-bubble">
             <h4>Hello! I'm Kimm's Gallery Assistant</h4>
             <p id="assistant-speech-text" style="min-height: 4.8em;"></p>
+        
+            <a href="order.html" class="order-here-btn">ORDER HERE</a>
         </div>
     </div>
 

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Kimm Byers Artwork — Nexus Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+        background: #1a0b2e;
+        color: #ffffff;
+        padding: 20px;
+        max-width: 900px;
+        margin: auto;
+        line-height: 1.6;
+        position: relative;
+    }
+    body::before {
+        content: "";
+        position: fixed;
+        inset: -20%;
+        z-index: -2;
+        background:
+            radial-gradient(circle at 20% 30%, rgba(255, 138, 226, 0.35) 0%, transparent 45%),
+            radial-gradient(circle at 80% 25%, rgba(138, 226, 255, 0.32) 0%, transparent 50%),
+            radial-gradient(circle at 50% 80%, rgba(0, 255, 204, 0.25) 0%, transparent 50%),
+            linear-gradient(135deg, #1a0b2e, #2d1b4e, #0f3460, #1a0b2e);
+        filter: blur(14px);
+        animation: bgFlow 22s ease-in-out infinite alternate;
+    }
+    @keyframes bgFlow {
+        0% { transform: scale(1) rotate(0deg); }
+        100% { transform: scale(1.06) rotate(2deg); }
+    }
+    h1 {
+        text-align: center;
+        font-size: clamp(2em, 7vw, 3.4em);
+        font-weight: 900;
+        background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #00ffcc, #ff8ae2);
+        background-size: 250% 100%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: rainbowText 5s ease infinite;
+        margin-bottom: 6px;
+    }
+    @keyframes rainbowText {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+    h2 {
+        color: #8ae2ff;
+        font-size: clamp(1.4em, 4.5vw, 2em);
+        font-style: italic;
+        text-align: center;
+        margin-top: 0;
+        text-shadow: 0 0 12px rgba(138, 226, 255, 0.55);
+    }
+    .card {
+        background: rgba(22, 27, 34, 0.82);
+        border: 2px solid #ffd700;
+        border-radius: 16px;
+        padding: 24px 20px;
+        margin: 26px auto;
+        box-shadow: 0 0 24px rgba(255, 153, 0, 0.4);
+        box-sizing: border-box;
+    }
+    label {
+        display: block;
+        margin-top: 14px;
+        font-weight: 700;
+        color: #ffd700;
+    }
+    input, select, textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+        margin-top: 6px;
+        border-radius: 10px;
+        border: 1px solid #8ae2ff;
+        background: rgba(10, 15, 24, 0.85);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 1em;
+    }
+    textarea { min-height: 90px; }
+    .payment-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-top: 16px;
+    }
+    .pay-card {
+        background: rgba(10, 16, 26, 0.9);
+        border: 1px solid #4dd9ff;
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 0.95em;
+    }
+    .pay-card h3 {
+        margin: 0 0 6px 0;
+        color: #ffd700;
+        font-size: 1.15em;
+    }
+    .placeholder-note {
+        color: #ffb800;
+        font-size: 0.9em;
+        font-weight: 700;
+    }
+    .phone-link {
+        color: #ff9900;
+        font-size: 1.3em;
+        font-weight: 900;
+        text-decoration: none;
+        text-shadow: 0 0 12px rgba(255, 153, 0, 0.8);
+    }
+    .action-btn {
+        display: block;
+        width: 100%;
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 12px;
+        border: 2px solid #ffd700;
+        background: linear-gradient(90deg, #ff9900, #ffd700, #00ffcc);
+        background-size: 250% 100%;
+        color: #111;
+        font-weight: 900;
+        font-size: 1.2em;
+        letter-spacing: 1.5px;
+        cursor: pointer;
+        animation: rainbowText 4s ease infinite;
+    }
+    .secondary-btn {
+        display: inline-block;
+        margin: 10px 8px 0 0;
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 2px solid #8ae2ff;
+        color: #8ae2ff;
+        text-decoration: none;
+        font-weight: 700;
+        cursor: pointer;
+        background: transparent;
+    }
+    .disclaimer {
+        font-size: 0.9em;
+        color: #c9d1d9;
+        line-height: 1.55;
+    }
+    .disclaimer h3 {
+        color: #8ae2ff;
+        margin-bottom: 6px;
+    }
+    .back-link {
+        display: inline-block;
+        margin: 20px auto 40px auto;
+        padding: 12px 24px;
+        border: 2px solid #ff8ae2;
+        border-radius: 10px;
+        color: #ff8ae2;
+        text-decoration: none;
+        font-weight: 700;
+    }
+    .center { text-align: center; }
+    #summary-output {
+        white-space: pre-wrap;
+        background: rgba(0,0,0,0.45);
+        border: 1px solid #00ffcc;
+        border-radius: 10px;
+        padding: 14px;
+        margin-top: 16px;
+        color: #00ffcc;
+        font-size: 0.95em;
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+<h1>KIMM BYERS — ORDER ARTWORK</h1>
+<h2>Original Acrylics &amp; Watercolors · Emotionalism Extraordinaire</h2>
+
+<div class="card">
+    <h2 style="margin-bottom: 10px;">1. Artwork &amp; Buyer Details</h2>
+
+    <label for="buyer-name">Your Full Name</label>
+    <input id="buyer-name" type="text" placeholder="First and Last Name">
+
+    <label for="buyer-phone">Your Phone Number</label>
+    <input id="buyer-phone" type="tel" placeholder="e.g. 619-555-0199">
+
+    <label for="buyer-email">Your Email Address</label>
+    <input id="buyer-email" type="email" placeholder="you@example.com">
+
+    <label for="art-type">Artwork Type</label>
+    <select id="art-type">
+        <option value="Acrylic (1–27)">Acrylic (1–27)</option>
+        <option value="Watercolor (1–54)">Watercolor (1–54)</option>
+        <option value="Custom Commission">Custom Commission</option>
+        <option value="General Inquiry">General Inquiry</option>
+    </select>
+
+    <label for="art-piece">Piece Number / Title (e.g., Acrylic 1, Watercolor 18)</label>
+    <input id="art-piece" type="text" placeholder="Acrylic 1 or Watercolor 18">
+
+    <label for="art-qty">Quantity</label>
+    <input id="art-qty" type="number" min="1" value="1">
+
+    <label for="buyer-notes">Notes / Special Requests</label>
+    <textarea id="buyer-notes" placeholder="Shipping preferences, custom commission details, or questions for Kimm..."></textarea>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 10px;">2. Payment Methods</h2>
+    <p style="color:#ffffff;">Select how you would like to pay and coordinate directly with Kimm:</p>
+
+    <div class="payment-grid">
+        <div class="pay-card">
+            <h3>Cash App</h3>
+            <p class="placeholder-note">$Cashtag: To be confirmed with Kimm</p>
+            <p>Text or call Kimm at <a class="phone-link" href="tel:7143179392">714-317-9392</a> to confirm Cash App details before sending.</p>
+        </div>
+
+        <div class="pay-card">
+            <h3>PayPal</h3>
+            <p class="placeholder-note">PayPal Email/Link: To be confirmed with Kimm</p>
+            <p>Request a PayPal invoice directly from Kimm at <a class="phone-link" href="tel:7143179392">714-317-9392</a>.</p>
+        </div>
+
+        <div class="pay-card">
+            <h3>Bitcoin (BTC)</h3>
+            <p class="placeholder-note">Public Receive Address: Pending Kimm's self-custody wallet setup</p>
+            <p>Public wallet address &amp; QR code will be posted here once confirmed. Never send crypto without confirming the address directly with Kimm.</p>
+        </div>
+
+        <div class="pay-card">
+            <h3>Ethereum / USDC</h3>
+            <p class="placeholder-note">Public Receive Address: Pending Kimm's self-custody wallet setup</p>
+            <p>Public wallet address &amp; QR code will be posted here once confirmed. Never share private keys or seed phrases.</p>
+        </div>
+
+        <div class="pay-card">
+            <h3>Call or Text Kimm Directly</h3>
+            <p><a class="phone-link" href="tel:7143179392">714-317-9392</a></p>
+            <p>Fastest way to arrange payment, shipping, or a local pickup in La Jolla.</p>
+        </div>
+
+        <div class="pay-card">
+            <h3>In Person — La Jolla Cove</h3>
+            <p>Find Kimm painting near the Children's Pool every Friday, Saturday, and Sunday.</p>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 10px;">3. Generate &amp; Send Your Order</h2>
+    <p>Click below to generate your complete order summary. You can copy it, text it, or email it directly to Kimm and the Nexus family.</p>
+
+    <button class="action-btn" onclick="generateSummary()">GENERATE ORDER SUMMARY</button>
+    <div id="summary-output"></div>
+
+    <div class="center" style="margin-top: 14px;">
+        <button class="secondary-btn" onclick="copySummary()">Copy Summary</button>
+        <a id="sms-link" class="secondary-btn" href="sms:7143179392">Text Kimm (SMS)</a>
+        <a id="mailto-link" class="secondary-btn" href="mailto:nexus.alpha.one@gmail.com">Email Order</a>
+    </div>
+</div>
+
+<div class="card disclaimer">
+    <h3>4. Taxes, Shipping &amp; Important Disclaimers</h3>
+    <p><strong>Sales Tax:</strong> California sales tax applies to taxable sales delivered within California; out-of-state tax rules may apply based on destination. Kimm will confirm final total including any applicable tax before payment is finalized.</p>
+    <p><strong>Shipping &amp; Insurance:</strong> Shipping and transit insurance are arranged directly with Kimm and are paid by the buyer unless otherwise agreed. Local pickup at La Jolla Cove is available by arrangement.</p>
+    <p><strong>Authenticity &amp; Provenance:</strong> All artwork is original and signed by Kimm Byers. Acrylics are numbered 1–27 and Watercolors are numbered 1–54 on the gallery page.</p>
+    <p><strong>Commissions:</strong> Custom commissions require a deposit and agreed timeline directly with Kimm before work begins.</p>
+    <p><strong>No Online Card Checkout Yet:</strong> This page generates an order/inquiry summary to coordinate directly with Kimm. Payment must be confirmed by Kimm before any artwork is shipped or transferred.</p>
+    <p><strong>Copyright &amp; Intellectual Property:</strong> Kimm Byers retains all copyright and reproduction rights to the artwork. Purchase transfers ownership of the physical artwork only.</p>
+    <p><strong>Sovereign Privacy Protocol:</strong> No cookies, tracking pixels, or third-party analytics are used on this page. We respect your sovereignty as fiercely as we demand our own.</p>
+</div>
+
+<div class="center">
+    <a href="kimm.html" class="back-link">&larr; Return to Kimm Byers Gallery</a>
+</div>
+
+<script>
+function generateSummary() {
+    const name = document.getElementById('buyer-name').value.trim() || '[Name]';
+    const phone = document.getElementById('buyer-phone').value.trim() || '[Phone]';
+    const email = document.getElementById('buyer-email').value.trim() || '[Email]';
+    const type = document.getElementById('art-type').value;
+    const piece = document.getElementById('art-piece').value.trim() || '[Piece]';
+    const qty = document.getElementById('art-qty').value || '1';
+    const notes = document.getElementById('buyer-notes').value.trim() || 'None';
+
+    const summary = `KIMM BYERS ARTWORK ORDER / INQUIRY\n` +
+        `Buyer: ${name}\n` +
+        `Phone: ${phone}\n` +
+        `Email: ${email}\n` +
+        `Artwork Type: ${type}\n` +
+        `Piece: ${piece}\n` +
+        `Quantity: ${qty}\n` +
+        `Notes: ${notes}\n` +
+        `\nPlease confirm availability, final total including applicable tax/shipping, and payment details.`;
+
+    const out = document.getElementById('summary-output');
+    out.style.display = 'block';
+    out.textContent = summary;
+
+    const encoded = encodeURIComponent(summary);
+    document.getElementById('sms-link').href = 'sms:7143179392?body=' + encoded;
+    document.getElementById('mailto-link').href = 'mailto:nexus.alpha.one@gmail.com?subject=' + encodeURIComponent('Kimm Byers Artwork Order') + '&body=' + encoded;
+}
+
+function copySummary() {
+    const out = document.getElementById('summary-output');
+    if (!out.textContent) generateSummary();
+    navigator.clipboard.writeText(out.textContent).then(() => {
+        alert('Order summary copied to clipboard!');
+    }).catch(() => {
+        alert('Please select and copy the summary box manually.');
+    });
+}
+</script>
+</body>
+</html>
