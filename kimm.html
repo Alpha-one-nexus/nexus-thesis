@@ -690,6 +690,29 @@
             0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
         }
+    
+        .construction-banner {
+            display: block;
+            margin: 10px auto 20px auto;
+            padding: 14px 18px;
+            max-width: 960px;
+            border-radius: 14px;
+            border: 2px solid #ffd700;
+            background: linear-gradient(90deg, rgba(255,153,0,0.22), rgba(255,215,0,0.18), rgba(0,255,204,0.18));
+            color: #ffe066;
+            font-weight: 900;
+            font-size: clamp(1.0em, 3.4vw, 1.35em);
+            letter-spacing: 1px;
+            text-align: center;
+            line-height: 1.45;
+            text-shadow: 0 0 14px rgba(255, 165, 0, 0.85), 0 0 24px rgba(0, 255, 204, 0.45);
+            box-shadow: 0 0 22px rgba(255, 165, 0, 0.55), inset 0 0 12px rgba(255, 215, 0, 0.2);
+            animation: bannerPulse 2.6s ease-in-out infinite;
+        }
+        @keyframes bannerPulse {
+            0%, 100% { box-shadow: 0 0 22px rgba(255, 165, 0, 0.55), inset 0 0 12px rgba(255, 215, 0, 0.2); }
+            50% { box-shadow: 0 0 32px rgba(255, 215, 0, 0.85), 0 0 46px rgba(0, 255, 204, 0.45), inset 0 0 16px rgba(255, 215, 0, 0.3); }
+        }
     </style>
 </head>
 <body>
