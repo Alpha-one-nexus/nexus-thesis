@@ -724,6 +724,30 @@
 50% { box-shadow: 0 0 32px rgba(255, 215, 0, 0.85), 0 0 46px rgba(0, 255, 204, 0.45), inset 0 0 16px rgba(255, 215, 0, 0.3); }
         }
     </style>
+
+<style>
+@keyframes kimmColor {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.kimm-letter {
+    display: inline-block;
+    transform: rotate(var(--rot));
+    font-weight: 900;
+    -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.75);
+    paint-order: stroke fill;
+    background: linear-gradient(90deg, var(--color1), var(--color2), var(--color1));
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: kimmColor 4s ease infinite;
+    filter:
+        drop-shadow(0 0 10px rgba(255, 255, 255, 0.55))
+        drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+}
+</style>
 </head>
 <body>
 
