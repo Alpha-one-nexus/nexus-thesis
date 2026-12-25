@@ -85,7 +85,7 @@
         font-size: 1em;
     }
     textarea { min-height: 90px; }
-    .payment-grid {
+    .arrangement-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 14px;
@@ -212,38 +212,14 @@
 </div>
 
 <div class="card">
-    <h2 style="margin-bottom: 10px;">2. Payment Methods</h2>
-    <p style="color:#ffffff;">Select how you would like to pay and coordinate directly with Kimm:</p>
+    <h2 style="margin-bottom: 10px;">2. Contact Kimm Directly</h2>
+    <p style="color:#ffffff;">All inquiries, availability, pricing, and arrangement arrangements are handled directly with Kimm Byers by phone or in person.</p>
 
-    <div class="payment-grid">
-        <div class="pay-card">
-            <h3>Cash App</h3>
-            <p class="placeholder-note">$Cashtag: To be confirmed with Kimm</p>
-            <p>Text or call Kimm at <a class="phone-link" href="tel:7143179392">714-317-9392</a> to confirm Cash App details before sending.</p>
-        </div>
-
-        <div class="pay-card">
-            <h3>PayPal</h3>
-            <p class="placeholder-note">PayPal Email/Link: To be confirmed with Kimm</p>
-            <p>Request a PayPal invoice directly from Kimm at <a class="phone-link" href="tel:7143179392">714-317-9392</a>.</p>
-        </div>
-
-        <div class="pay-card">
-            <h3>Bitcoin (BTC)</h3>
-            <p class="placeholder-note">Public Receive Address: Pending Kimm's self-custody wallet setup</p>
-            <p>Public wallet address &amp; QR code will be posted here once confirmed. Never send crypto without confirming the address directly with Kimm.</p>
-        </div>
-
-        <div class="pay-card">
-            <h3>Ethereum / USDC</h3>
-            <p class="placeholder-note">Public Receive Address: Pending Kimm's self-custody wallet setup</p>
-            <p>Public wallet address &amp; QR code will be posted here once confirmed. Never share private keys or seed phrases.</p>
-        </div>
-
+    <div class="arrangement-grid">
         <div class="pay-card">
             <h3>Call or Text Kimm Directly</h3>
             <p><a class="phone-link" href="tel:7143179392">714-317-9392</a></p>
-            <p>Fastest way to arrange payment, shipping, or a local pickup in La Jolla.</p>
+            <p>Call or text Kimm to ask about any piece, confirm availability, arrange arrangement, and coordinate pickup or shipping.</p>
         </div>
 
         <div class="pay-card">
@@ -269,11 +245,11 @@
 
 <div class="card disclaimer">
     <h3>4. Taxes, Shipping &amp; Important Disclaimers</h3>
-    <p><strong>Sales Tax:</strong> California sales tax applies to taxable sales delivered within California; out-of-state tax rules may apply based on destination. Kimm will confirm final total including any applicable tax before payment is finalized.</p>
+    <p><strong>Sales Tax:</strong> California sales tax applies to taxable sales delivered within California; out-of-state tax rules may apply based on destination. Kimm will confirm final total including any applicable tax directly by phone.</p>
     <p><strong>Shipping &amp; Insurance:</strong> Shipping and transit insurance are arranged directly with Kimm and are paid by the buyer unless otherwise agreed. Local pickup at La Jolla Cove is available by arrangement.</p>
     <p><strong>Authenticity &amp; Provenance:</strong> All artwork is original and signed by Kimm Byers. Acrylics are numbered 1–27 and Watercolors are numbered 1–54 on the gallery page.</p>
     <p><strong>Commissions:</strong> Custom commissions require a deposit and agreed timeline directly with Kimm before work begins.</p>
-    <p><strong>No Online Card Checkout Yet:</strong> This page generates an order/inquiry summary to coordinate directly with Kimm. Payment must be confirmed by Kimm before any artwork is shipped or transferred.</p>
+    <p><strong>No Online Payment Processing:</strong> This page is an inquiry and order-summary generator only. No online or crypto arrangement is accepted here. All arrangement, shipping, and transfer arrangements are made directly with Kimm Byers by phone at 714-317-9392.</p>
     <p><strong>Copyright &amp; Intellectual Property:</strong> Kimm Byers retains all copyright and reproduction rights to the artwork. Purchase transfers ownership of the physical artwork only.</p>
     <p><strong>Sovereign Privacy Protocol:</strong> No cookies, tracking pixels, or third-party analytics are used on this page. We respect your sovereignty as fiercely as we demand our own.</p>
 </div>
@@ -300,7 +276,7 @@ function generateSummary() {
         `Piece: ${piece}\n` +
         `Quantity: ${qty}\n` +
         `Notes: ${notes}\n` +
-        `\nPlease confirm availability, final total including applicable tax/shipping, and payment details.`;
+        `\nPlease call Kimm at 714-317-9392 to confirm availability and arrange details.`;
 
     const out = document.getElementById('summary-output');
     out.style.display = 'block';
