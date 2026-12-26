@@ -865,6 +865,18 @@
     50% { transform: rotate(10deg); }
 }
 
+    
+.stick-torso-line {
+    position: absolute;
+    top: 98%;
+    left: 50%;
+    width: 14px;
+    height: clamp(105px, 24vw, 152px);
+    background: #1a0800;
+    transform: translateX(-50%);
+    border-radius: 6px;
+    z-index: 5;
+}
     </style>
 
 <style>
@@ -1581,6 +1593,7 @@
         <div class="bobblehead-stage">
         <div class="bobblehead">
             <div class="stick-body"></div>
+            <div class="stick-torso-line"></div>
             <div class="stick-arm left"><div class="stick-hand"></div></div>
             <div class="stick-arm right"><div class="stick-hand"></div></div>
             <div class="stick-leg left"><div class="stick-foot"></div></div>
