@@ -398,8 +398,8 @@
         .bobblehead-layout .bobblehead-stage {
             margin: 0;
             flex: 0 0 auto;
-            min-height: 340px;
-            padding-bottom: 20px;
+            min-height: 560px;
+            padding-bottom: 40px;
         }
         .bobblehead-layout .bobble-caption,
         .bobblehead-layout .bobble-sub {
@@ -728,38 +728,38 @@
     
 /* --- Gallery Buddy Stick-Figure Body / Limbs --- */
 .bobblehead-stage {
-    min-height: 340px;
+    min-height: 560px;
     padding-bottom: 20px;
 }
 .stick-body {
     position: absolute;
     top: 100%;
     left: 50%;
-    width: 4px;
-    height: clamp(60px, 14vw, 90px);
+    width: 10px;
+    height: clamp(100px, 23vw, 148px);
     background: #1a0800;
     transform: translateX(-50%);
-    border-radius: 2px;
+    border-radius: 5px;
     z-index: 3;
 }
 .stick-arm {
     position: absolute;
     top: 18%;
-    width: 4px;
-    height: clamp(42px, 10vw, 64px);
+    width: 11px;
+    height: clamp(64px, 15vw, 96px);
     background: #1a0800;
-    border-radius: 2px;
+    border-radius: 5px;
     transform-origin: top center;
-    z-index: 3;
+    z-index: 4;
     transition: transform 0.2s ease;
 }
 .stick-arm.left {
-    left: -28%;
+    left: -46%;
     transform: rotate(28deg);
     animation: idleArmLeft 3.2s ease-in-out infinite;
 }
 .stick-arm.right {
-    right: -28%;
+    right: -46%;
     transform: rotate(-28deg);
     animation: idleArmRight 3.2s ease-in-out infinite;
 }
@@ -767,8 +767,8 @@
     position: absolute;
     bottom: -10px;
     left: 50%;
-    width: clamp(18px, 5vw, 28px);
-    height: clamp(18px, 5vw, 28px);
+    width: clamp(26px, 7.2vw, 38px);
+    height: clamp(26px, 7.2vw, 38px);
     border-radius: 50%;
     background: #1a0800;
     transform: translateX(-50%);
@@ -777,10 +777,10 @@
 .stick-leg {
     position: absolute;
     top: 100%;
-    width: 4px;
-    height: clamp(42px, 10vw, 64px);
+    width: 11px;
+    height: clamp(62px, 14.5vw, 92px);
     background: #1a0800;
-    border-radius: 2px;
+    border-radius: 5px;
     transform-origin: top center;
     z-index: 2;
 }
@@ -796,8 +796,8 @@
     position: absolute;
     bottom: -6px;
     left: 50%;
-    width: clamp(22px, 6vw, 34px);
-    height: clamp(10px, 2.8vw, 14px);
+    width: clamp(30px, 8vw, 44px);
+    height: clamp(14px, 3.8vw, 20px);
     background: #1a0800;
     border-radius: 50%;
     transform: translateX(-50%);
