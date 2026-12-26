@@ -398,6 +398,8 @@
         .bobblehead-layout .bobblehead-stage {
             margin: 0;
             flex: 0 0 auto;
+            min-height: 340px;
+            padding-bottom: 20px;
         }
         .bobblehead-layout .bobble-caption,
         .bobblehead-layout .bobble-sub {
@@ -723,6 +725,148 @@
         }
 50% { box-shadow: 0 0 32px rgba(255, 215, 0, 0.85), 0 0 46px rgba(0, 255, 204, 0.45), inset 0 0 16px rgba(255, 215, 0, 0.3); }
         }
+    
+/* --- Gallery Buddy Stick-Figure Body / Limbs --- */
+.bobblehead-stage {
+    min-height: 340px;
+    padding-bottom: 20px;
+}
+.stick-body {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 4px;
+    height: clamp(60px, 14vw, 90px);
+    background: #1a0800;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    z-index: 3;
+}
+.stick-arm {
+    position: absolute;
+    top: 18%;
+    width: 4px;
+    height: clamp(42px, 10vw, 64px);
+    background: #1a0800;
+    border-radius: 2px;
+    transform-origin: top center;
+    z-index: 3;
+    transition: transform 0.2s ease;
+}
+.stick-arm.left {
+    left: -28%;
+    transform: rotate(28deg);
+    animation: idleArmLeft 3.2s ease-in-out infinite;
+}
+.stick-arm.right {
+    right: -28%;
+    transform: rotate(-28deg);
+    animation: idleArmRight 3.2s ease-in-out infinite;
+}
+.stick-hand {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    width: clamp(18px, 5vw, 28px);
+    height: clamp(18px, 5vw, 28px);
+    border-radius: 50%;
+    background: #1a0800;
+    transform: translateX(-50%);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+}
+.stick-leg {
+    position: absolute;
+    top: 100%;
+    width: 4px;
+    height: clamp(42px, 10vw, 64px);
+    background: #1a0800;
+    border-radius: 2px;
+    transform-origin: top center;
+    z-index: 2;
+}
+.stick-leg.left {
+    left: 42%;
+    animation: idleLegLeft 3.6s ease-in-out infinite;
+}
+.stick-leg.right {
+    right: 42%;
+    animation: idleLegRight 3.6s ease-in-out infinite;
+}
+.stick-foot {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: clamp(22px, 6vw, 34px);
+    height: clamp(10px, 2.8vw, 14px);
+    background: #1a0800;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* Idle sway */
+@keyframes idleArmLeft {
+    0%, 100% { transform: rotate(28deg); }
+    50% { transform: rotate(34deg); }
+}
+@keyframes idleArmRight {
+    0%, 100% { transform: rotate(-28deg); }
+    50% { transform: rotate(-34deg); }
+}
+@keyframes idleLegLeft {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(2deg); }
+}
+@keyframes idleLegRight {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-2deg); }
+}
+
+/* Talking arm gestures — active when .speaking */
+.bobblehead.speaking .stick-arm.left {
+    animation: talkArmLeft 0.6s ease-in-out infinite;
+}
+.bobblehead.speaking .stick-arm.right {
+    animation: talkArmRight 0.6s ease-in-out infinite;
+}
+@keyframes talkArmLeft {
+    0%, 100% { transform: rotate(25deg); }
+    50% { transform: rotate(52deg); }
+}
+@keyframes talkArmRight {
+    0%, 100% { transform: rotate(-25deg); }
+    50% { transform: rotate(-52deg); }
+}
+
+/* Walk cycle — triggered when .walking */
+.bobblehead.walking .stick-leg.left {
+    animation: walkLegLeft 0.5s ease-in-out infinite;
+}
+.bobblehead.walking .stick-leg.right {
+    animation: walkLegRight 0.5s ease-in-out infinite;
+}
+.bobblehead.walking .stick-arm.left {
+    animation: walkArmLeft 0.5s ease-in-out infinite;
+}
+.bobblehead.walking .stick-arm.right {
+    animation: walkArmRight 0.5s ease-in-out infinite;
+}
+@keyframes walkLegLeft {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(18deg); }
+}
+@keyframes walkLegRight {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-18deg); }
+}
+@keyframes walkArmLeft {
+    0%, 100% { transform: rotate(28deg); }
+    50% { transform: rotate(-12deg); }
+}
+@keyframes walkArmRight {
+    0%, 100% { transform: rotate(-28deg); }
+    50% { transform: rotate(12deg); }
+}
     </style>
 
 <style>
@@ -1438,6 +1582,11 @@
     <div class="bobblehead-layout">
         <div class="bobblehead-stage">
         <div class="bobblehead">
+            <div class="stick-body"></div>
+            <div class="stick-arm left"><div class="stick-hand"></div></div>
+            <div class="stick-arm right"><div class="stick-hand"></div></div>
+            <div class="stick-leg left"><div class="stick-foot"></div></div>
+            <div class="stick-leg right"><div class="stick-foot"></div></div>
             <div class="bobble-shadow"></div>
             
             <svg class="martian-antenna" viewBox="0 0 60 70" xmlns="http://www.w3.org/2000/svg">
@@ -1638,6 +1787,34 @@
     }
 })();</script>
 
+
+
+<script>
+(function() {
+    const buddy = document.querySelector('.bobblehead');
+    if (!buddy) return;
+
+    // Periodic walk cycle — every ~10 seconds he takes a brief stroll in place
+    function startWalk(durationMs) {
+        if (buddy.classList.contains('walking')) return;
+        buddy.classList.add('walking');
+        setTimeout(() => buddy.classList.remove('walking'), durationMs || 3200);
+    }
+
+    // Initial walk after 4s, then every 12s
+    setTimeout(() => startWalk(3200), 4000);
+    setInterval(() => startWalk(3200), 12000);
+
+    // Tap triggers wave + bounce (existing .bounce class) + a brief walk gesture
+    buddy.addEventListener('click', () => {
+        buddy.classList.remove('bounce');
+        void buddy.offsetWidth;
+        buddy.classList.add('bounce');
+        startWalk(1400);
+        setTimeout(() => buddy.classList.remove('bounce'), 650);
+    });
+})();
+</script>
 
 </body>
 </html>
