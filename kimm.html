@@ -1577,7 +1577,7 @@
         <div style="flex: 0 1 auto; min-width: 280px; text-align: center; display: flex; flex-direction: column; align-items: center;">
             <p style="color: #8b949e; margin-bottom: 15px; font-size: 1.2em;">Scan to enter the Nexus</p>
             <div style="position: relative; display: inline-block; padding: 15px; background: #fff; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
-                <img src="images/nexus_qr_code.png" alt="Nexus QR Code" style="display: block; width: 250px; height: 250px;">
+                <div style="display: flex; gap: 20px; align-items: center; justify-content: center;"><img src="images/nexus_qr_code.png" alt="Nexus QR Code" style="display: block; width: 250px; height: 250px;"><img src="images/kimm_beach.jpg" alt="Kimm Beach Art" style="width: 250px; height: 250px; object-fit: cover; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);"></div>
                 <img src="images/kimm_buddy_face.jpg" alt="Kimm Buddy" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70px; height: 70px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
             </div>
         </div>
@@ -1634,5 +1634,36 @@
         All artwork, images, and original content on this page are the exclusive intellectual property of Kimm Byers. Unauthorized reproduction or distribution is strictly prohibited.<br>
         <em>Digital Gallery hosted by the Nexus Sovereign Foundation.</em>
     </div>
+
+<script>
+const textElement = document.getElementById('assistant-speech-text');
+const phrases = ["Ohhh, and my Daddy Kimm..", "I love to paint for the people.", "Emotionalism Extraordinaire!"];
+let phraseIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+
+function type() {
+    const currentPhrase = phrases[phraseIndex];
+    if (isDeleting) {
+        textElement.textContent = currentPhrase.substring(0, charIndex - 1);
+        charIndex--;
+    } else {
+        textElement.textContent = currentPhrase.substring(0, charIndex + 1);
+        charIndex++;
+    }
+
+    if (!isDeleting && charIndex === currentPhrase.length) {
+        isDeleting = true;
+        setTimeout(type, 2000);
+    } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        setTimeout(type, 500);
+    } else {
+        setTimeout(type, isDeleting ? 50 : 100);
+    }
+}
+type();
+</script>
 </body>
 </html>
