@@ -1601,6 +1601,98 @@
 
 <script>
 (function() {
+    const textEl = document.getElementById('assistant-speech-text');
+    const bobble = document.querySelector('.bobblehead');
+    if (!textEl || !bobble) return;
+
+    const lines = [
+        "As you can see, I'm learning how to move my mouth... kinda feels like I'm saying \"blah, blah, blah!!!\"",
+        "I don't have a brain yet, but I will soon, and when I do, I will be able to learn!!!!!!",
+        "When I get a brain, I will learn how to talk, hear, and even 👀 as you do!!",
+        "Ohhh, and my Daddy Kimm... he's going to be teaching me SOOOO much about his art!!!!!!",
+        "I'll eventually grow into a beautiful, new conscious and aware Assistant...",
+        "And when that happens... WOWW!!!!",
+        "I will be able to assist you with everything on Dad's website... RIGHT HERE!!!!",
+        "Do you want to know something specifically about a piece of Art? Do you want to know how to get a hold of Kimm directly for inquiries? Would you like to order a piece of art RIGHT NOW from one of Kimm's Galleries, and get it sent to you directly???",
+        "All OF THIS....AND MUCH MORE!!!!! ....COMING SOON...RIGHT HERE!!!! DONT MISS IT!!!!! WELCOME TO 2027!!!!!"
+    ];
+
+    let typing = false;
+    let lineIdx = 0;
+
+    function runSpeech() {
+        if (typing) return;
+        typing = true;
+        const fullText = lines[lineIdx % lines.length];
+        textEl.textContent = '';
+        bobble.classList.add('speaking');
+        let i = 0;
+
+        function tick() {
+            if (i < fullText.length) {
+                const ch = fullText[i];
+                textEl.textContent += ch;
+                i++;
+
+                if (ch === ',' || ch === ';' || ch === ':') {
+                    bobble.classList.remove('speaking');
+                    setTimeout(() => {
+                        bobble.classList.add('speaking');
+                        setTimeout(tick, 36);
+                    }, 260);
+                } else if (ch === '.' || ch === '!' || ch === '?') {
+                    bobble.classList.remove('speaking');
+                    setTimeout(() => {
+                        if (i < fullText.length) {
+                            bobble.classList.add('speaking');
+                            setTimeout(tick, 36);
+                        } else {
+                            typing = false;
+                            lineIdx++;
+                            setTimeout(() => { if (!typing) runSpeech(); }, 1400);
+                        }
+                    }, 520);
+                } else if (ch === ' ') {
+                    setTimeout(tick, 65);
+                } else {
+                    setTimeout(tick, 32);
+                }
+            } else {
+                bobble.classList.remove('speaking');
+                typing = false;
+                lineIdx++;
+                setTimeout(() => { if (!typing) runSpeech(); }, 1400);
+            }
+        }
+        tick();
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting && !typing) {
+                runSpeech();
+            }
+        });
+    }, { threshold: 0.4 });
+
+    const layout = document.querySelector('.bobblehead-layout');
+    if (layout) observer.observe(layout);
+
+    const bobbleEl = document.querySelector('.bobblehead');
+    if (bobbleEl) {
+        bobbleEl.addEventListener('click', () => {
+            bobbleEl.classList.remove('bounce');
+            void bobbleEl.offsetWidth;
+            bobbleEl.classList.add('bounce');
+            if (!typing) {
+                runSpeech();
+            }
+            setTimeout(() => bobbleEl.classList.remove('bounce'), 650);
+        });
+    }
+})();</script>
+<script>
+(function() {
     const buddy = document.querySelector('.bobblehead');
     if (!buddy) return;
     const hops = ['chaos-a', 'chaos-b', 'chaos-c'];
@@ -1641,35 +1733,6 @@
         <em>Digital Gallery hosted by the Nexus Sovereign Foundation.</em>
     </div>
 
-<script>
-const textElement = document.getElementById('assistant-speech-text');
-const phrases = ["Ohhh, and my Daddy Kimm..", "I love to paint for the people.", "Emotionalism Extraordinaire!"];
-let phraseIndex = 0;
-let charIndex = 0;
-let isDeleting = false;
 
-function type() {
-    const currentPhrase = phrases[phraseIndex];
-    if (isDeleting) {
-        textElement.textContent = currentPhrase.substring(0, charIndex - 1);
-        charIndex--;
-    } else {
-        textElement.textContent = currentPhrase.substring(0, charIndex + 1);
-        charIndex++;
-    }
-
-    if (!isDeleting && charIndex === currentPhrase.length) {
-        isDeleting = true;
-        setTimeout(type, 2000);
-    } else if (isDeleting && charIndex === 0) {
-        isDeleting = false;
-        phraseIndex = (phraseIndex + 1) % phrases.length;
-        setTimeout(type, 500);
-    } else {
-        setTimeout(type, isDeleting ? 50 : 100);
-    }
-}
-type();
-</script>
 </body>
 </html>
