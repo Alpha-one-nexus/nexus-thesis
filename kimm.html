@@ -398,7 +398,7 @@
         .bobblehead-layout .bobblehead-stage {
             margin: 0;
             flex: 0 0 auto;
-            min-height: 480px;
+            min-height: 220px;
             padding-bottom: 40px;
         }
         .bobblehead-layout .bobble-caption,
@@ -519,6 +519,13 @@
             0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
             35% { transform: translateY(-18px) rotate(-7deg) scale(1.06); }
             65% { transform: translateY(-6px) rotate(5deg) scale(1.02); }
+        }
+        @keyframes microBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .bobblehead.micro-bounce {
+            animation: microBounce 0.4s ease-in-out 2;
         }
         .bobblehead.bounce {
             animation: happyBounce 0.55s ease-in-out;
@@ -1708,6 +1715,31 @@
         buddy.classList.add('bounce');
         setTimeout(() => buddy.classList.remove('bounce'), 650);
     });
+})();
+</script>
+
+
+<script>
+(function() {
+    const buddy = document.querySelector('.bobblehead');
+    if (!buddy) return;
+
+    function triggerBounceBurst() {
+        // one big happy bounce + two small micro bounces
+        buddy.classList.remove('bounce');
+        void buddy.offsetWidth;
+        buddy.classList.add('bounce');
+        setTimeout(() => {
+            buddy.classList.remove('bounce');
+            buddy.classList.add('micro-bounce');
+            setTimeout(() => buddy.classList.remove('micro-bounce'), 900);
+        }, 600);
+    }
+
+    // every ~9 seconds, bounce a couple times then settle back
+    setInterval(triggerBounceBurst, 9000);
+    // initial gentle bounce after 3s
+    setTimeout(triggerBounceBurst, 3000);
 })();
 </script>
 
