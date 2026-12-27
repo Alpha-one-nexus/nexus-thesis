@@ -1559,45 +1559,64 @@
         <p style="font-style: italic; color: #8ae2ff; font-size: clamp(1.1em, 3.4vw, 1.4em); font-weight: 700; margin-top: 16px; text-shadow: 0 0 12px rgba(138, 226, 255, 0.6);">You can also find him painting at La Jolla Cove, near the Children's Pool, every Friday, Saturday, and Sunday.</p>
     </div>
 
-    
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 30px; margin-top: 50px; padding-top: 20px; border-top: 1px solid #30363d;">
-        
-        <!-- LEFT SIDE: Return Button & Counter -->
-        
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 40px; margin-top: 50px; padding: 20px;">
-        
-        <!-- LEFT SIDE: Big Button & Glowing Counter -->
-        <div style="flex: 0 1 auto; min-width: 280px; text-align: center; display: flex; flex-direction: column; align-items: center;">
-            <a href="index.html" class="back-btn" style="display: inline-block; padding: 15px 30px; font-size: 1.5em; margin-bottom: 30px; color: #ff8ae2; text-decoration: none; font-weight: bold; border: 2px solid #ff8ae2; border-radius: 10px;">&larr; Return to the Nexus</a>
-            <p style="color: #ff8ae2; font-size: 1.5em; margin-bottom: 10px; font-weight: bold;">Gallery Visitors:</p>
-            <div id="visitor-counter" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 4em; font-weight: 900; background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #ff8ae2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 20px rgba(255, 138, 226, 0.5);">0000</div>
-        </div>
+    <a href="index.html" class="back-btn">&larr; Return to the Nexus</a>
 
-        <!-- RIGHT SIDE: Big QR Scanner -->
-        <div style="flex: 0 1 auto; min-width: 280px; text-align: center; display: flex; flex-direction: column; align-items: center;">
-            <p style="color: #8b949e; margin-bottom: 15px; font-size: 1.2em;">Scan to enter the Nexus</p>
 
-    <div style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 15px; margin-top: 15px;">
-        <img src="images/nexus_qr_code.png" alt="Nexus QR" style="width: 140px; height: 140px; border-radius: 8px;">
-        <img src="images/kimm_beach.jpg" alt="Kimm Art" style="width: 140px; height: 140px; object-fit: cover; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.2);">
-    </div>
-    
-            <div style="display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 30px; margin-top: 20px; flex-wrap: wrap;"><div style="position: relative; display: inline-block; padding: 15px; background: #fff; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
-                <div style="display: flex; gap: 20px; align-items: center; justify-content: center;"></div></div>
-                <img src="images/kimm_buddy_face.jpg" alt="Kimm Buddy" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70px; height: 70px; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.3);">
-            </div>
-        </div>
 
-    </div>
 
-    <script>
-        (function() {
-            let count = localStorage.getItem('kimm_visitor_count');
-            if (!count) { count = 1; } else { count = parseInt(count) + 1; }
-            localStorage.setItem('kimm_visitor_count', count);
-            document.getElementById('visitor-counter').textContent = count.toString().padStart(4, '0');
-        })();
-    </script>
+
+
+</div>
+<script>
+    (function() {
+        let count = localStorage.getItem('kimm_visitor_count');
+            count = 1;
+        } else {
+            count = parseInt(count) + 1;
+        }
+        localStorage.setItem('kimm_visitor_count', count);
+        document.getElementById('visitor-counter').textContent = count;
+    })();
+</script>
+
+
+
+</div>
+<script>
+    fetch('https://api.countapi.xyz/hit/kimm-byers-gallery/visits')
+        .then(response => response.json())
+        .then(data => {
+            let count = data.value.toString().padStart(4, '0');
+            document.getElementById('visitor-counter').textContent = count;
+        })
+        .catch(() => {
+            document.getElementById('visitor-counter').textContent = '0000';
+        });
+</script>
+
+
+<div style="text-align:center; margin: 40px 0;">
+    <p style="color: #ff8ae2; font-size: 1.2em; margin-bottom: 10px;">Gallery Visitors:</p>
+    <div id="visitor-counter" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 3em; font-weight: 900; background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #ff8ae2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 20px rgba(255, 138, 226, 0.5);">0000</div>
+</div>
+<script>
+    (function() {
+        let count = localStorage.getItem('kimm_visitor_count');
+            count = 1;
+        } else {
+            count = parseInt(count) + 1;
+        }
+        localStorage.setItem('kimm_visitor_count', count);
+        document.getElementById('visitor-counter').textContent = count.toString().padStart(4, '0');
+    })();
+</script>
+
+<footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85em; color: #aaa; text-align: center;">
+    <p>&copy; 2026-2027 KIMM BYERS. ALL RIGHTS RESERVED.</p>
+    <p style="margin-top: 10px;">All artwork, images, and original content on this page are the exclusive intellectual property of Kimm Byers. Unauthorized reproduction or distribution is strictly prohibited.</p>
+    <p style="margin-top: 10px; font-style: italic;">Digital Gallery hosted by the Nexus Sovereign Foundation.</p>
+</footer>
+
 
 <script>
 (function() {
@@ -1691,6 +1710,10 @@
         });
     }
 })();</script>
+
+
+
+
 <script>
 (function() {
     const buddy = document.querySelector('.bobblehead');
@@ -1724,14 +1747,6 @@
     });
 })();
 </script>
-
-
-
-    <div style="text-align:center; margin-top:40px; padding-top:20px; border-top:1px solid #30363d; color:#8b949e; font-size:0.85em; line-height:1.6;">
-        &copy; 2026-2027 KIMM BYERS. ALL RIGHTS RESERVED.<br>
-        All artwork, images, and original content on this page are the exclusive intellectual property of Kimm Byers. Unauthorized reproduction or distribution is strictly prohibited.<br>
-        <em>Digital Gallery hosted by the Nexus Sovereign Foundation.</em>
-    </div>
 
 
 </body>
