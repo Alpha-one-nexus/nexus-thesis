@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimm Byers - Emotionalism Extraordinaire</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        
+        body {
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+            background: #1a0b2e;
+            color: #ffffff;
+            padding: 20px;
+            max-width: 1000px;
+            margin: auto;
+            text-align: center;
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -30%;
+            z-index: -3;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(255, 138, 226, 0.42) 0%, transparent 45%),
+                radial-gradient(circle at 80% 25%, rgba(138, 226, 255, 0.38) 0%, transparent 50%),
+                radial-gradient(circle at 50% 80%, rgba(0, 255, 204, 0.30) 0%, transparent 50%),
+                radial-gradient(circle at 15% 75%, rgba(255, 215, 0, 0.28) 0%, transparent 45%),
+                linear-gradient(135deg, #1a0b2e, #2d1b4e, #0f3460, #1a0b2e);
+            background-size: 180% 180%, 180% 180%, 180% 180%, 180% 180%, 400% 400%;
+            filter: blur(18px);
+            animation: nexusFlow 24s ease-in-out infinite alternate, nexusFade 18s ease-in-out infinite alternate;
+            will-change: transform, opacity, background-position;
+        }
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 50% 50%, rgba(26, 11, 46, 0.15), rgba(10, 5, 20, 0.65));
+            pointer-events: none;
+        }
+        @keyframes nexusFlow {
+            0% { transform: scale(1) rotate(0deg) translate3d(0, 0, 0); background-position: 0% 50%, 100% 50%, 50% 100%, 0% 0%, 0% 50%; }
+            50% { transform: scale(1.08) rotate(3deg) translate3d(-2%, 2%, 0); background-position: 60% 20%, 30% 70%, 20% 30%, 80% 60%, 100% 50%; }
+            100% { transform: scale(1.04) rotate(-2deg) translate3d(2%, -2%, 0); background-position: 100% 50%, 0% 50%, 50% 0%, 100% 100%, 0% 50%; }
+        }
+        @keyframes nexusFade {
+            0%, 100% { opacity: 0.82; }
+            50% { opacity: 1.0; }
+        }
+
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1 { color: #ff8ae2; font-size: 8em; font-weight: 900; letter-spacing: 6px; margin-top: 40px; margin-bottom: 0; text-shadow: 0 0 40px rgba(255, 138, 226, 1.0); font-family: 'Comic Neue', 'Comic Sans MS', cursive; }
+        h2 {
+            color: #8ae2ff;
+            font-size: clamp(1.9em, 6.2vw, 3.1em);
+            font-weight: 700;
+            font-style: italic;
+            letter-spacing: 2px;
+            margin-top: 10px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 14px rgba(138, 226, 255, 0.5);
+        }
+        
+        .gallery { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 30px; 
+            margin-top: 40px; 
+        }
+        
+        .gallery-item { 
+            background: rgba(22, 27, 34, 0.6); 
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 12px; 
+            padding: 15px; 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .gallery-item img { 
+            width: 100%; 
+            border-radius: 8px; 
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .gallery-item h3 {
+            color: #ff8ae2;
+            margin: 10px 0 5px 0;
+            font-size: 1.65em;
+        }
+
+        .gallery-item p {
+            margin: 5px 0;
+            font-size: 1.25em;
+        }
+
+        .price {
+            font-size: 1.55em;
+            font-weight: bold;
+            color: #8ae2ff;
+            margin-top: 10px;
+            text-shadow: 0 0 10px rgba(138, 226, 255, 0.5);
+        }
+        
+        .contact-box { 
+            background: rgba(22, 27, 34, 0.6); 
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 12px; 
+            padding: 30px; 
+            margin-top: 50px; 
+        }
+
+        a.back-btn { 
+            display: inline-block; 
+            margin-top: 30px; 
+            padding: 10px 20px; 
+            border: 2px solid #ff8ae2; 
+            border-radius: 8px; 
+            color: #ff8ae2; 
+            text-decoration: none; 
+            font-weight: bold; 
+            font-size: 1.1em; 
+        }
+        
+        a.back-btn:hover { 
+            background-color: #ff8ae2; 
+            color: #0d1117; 
+        }
+    
+        .sold-wrap {
+            position: relative;
+            display: block;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        .sold-wrap img {
+            display: block;
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .sold-stamp {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-24deg) skewX(-4deg);
+            color: rgba(10, 10, 10, 0.98);
+            font-size: 3.6em;
+            font-weight: 900;
+            letter-spacing: 8px;
+            padding: 10px 26px;
+            border: 7px solid rgba(10, 10, 10, 0.96);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.22);
+            -webkit-text-stroke: 2.5px rgba(10, 10, 10, 0.98);
+            text-shadow:
+                2px 2px 0 rgba(255, 255, 255, 0.65),
+                -2px -2px 0 rgba(0, 0, 0, 0.95),
+                0 0 14px rgba(0, 0, 0, 0.95);
+            box-shadow:
+                0 0 20px rgba(0, 0, 0, 0.85),
+                inset 0 0 10px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            user-select: none;
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+            line-height: 1;
+            white-space: nowrap;
+        }
+
+
+    
+        .rainbow-banner {
+            grid-column: 1 / -1;
+            text-align: center;
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive;
+            font-size: clamp(1.18em, 3.85vw, 2.1em);
+            font-weight: 900;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+            margin: 24px auto;
+            padding: 4px 0px;
+            background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #00ffcc, #ff8ae2);
+            background-size: 300% 100%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: kimmColor 4s ease infinite;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75));
+        }
+    
+        @keyframes blinkOrange {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.97); }
+        }
+        @keyframes blinkArrow {
+            0%, 100% { opacity: 1; transform: translateY(0px); }
+            50% { opacity: 0.2; transform: translateY(8px); }
+        }
+        @keyframes arrowLeft {
+            0%, 100% { opacity: 1; transform: translate(0, 0) rotate(-30deg); }
+            50% { opacity: 0.2; transform: translate(6px, 8px) rotate(-30deg); }
+        }
+        @keyframes arrowRight {
+            0%, 100% { opacity: 1; transform: translate(0, 0) rotate(30deg); }
+            50% { opacity: 0.2; transform: translate(-6px, 8px) rotate(30deg); }
+        }
+        .bobblehead-stage {
+            text-align: center;
+            margin: 48px auto 24px auto;
+            max-width: 920px;
+            position: relative;
+        }
+        @keyframes bobble {
+            0%, 100% { transform: rotate(-4deg) translateY(0px); }
+            50% { transform: rotate(4deg) translateY(-8px); }
+        }
+        @keyframes blinkEyes {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.08); }
+        }
+        .bobblehead {
+            display: inline-block;
+            position: relative;
+            width: clamp(150px, 42vw, 220px);
+            height: clamp(150px, 42vw, 220px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 35%, #ffe066 0%, #ff9900 58%, #ff4500 100%);
+            border: 4px solid #ffd700;
+            box-shadow:
+                0 0 30px rgba(255, 165, 0, 0.85),
+                0 0 60px rgba(255, 100, 0, 0.45),
+                inset 0 -14px 26px rgba(0, 0, 0, 0.25);
+            animation: bobble 2.8s ease-in-out infinite;
+            transform-origin: 50% 90%;
+        }
+        .bobblehead::before {
+            /* funky little antenna / curl */
+            content: "";
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 24px;
+            border-radius: 50% 50% 0 0;
+            background: #00ffcc;
+            box-shadow: 0 0 16px #00ffcc, 0 0 28px #8ae2ff;
+        }
+        .bobble-eyes {
+            display: flex;
+            justify-content: center;
+            gap: clamp(18px, 6vw, 34px);
+            position: absolute;
+            top: 30%;
+            left: 0;
+            right: 0;
+        }
+        .bobble-eye {
+            width: clamp(30px, 8.5vw, 46px);
+            height: clamp(30px, 8.5vw, 46px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 55%, #ffd700 0%, #ff9900 55%, #e64500 88%, #b31b00 100%);
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 18px rgba(255, 215, 0, 0.95), 0 0 30px rgba(255, 153, 0, 0.65);
+            position: relative;
+            animation: blinkEyes 3.4s infinite;
+        }
+        .bobble-eye::after {
+            content: "";
+            position: absolute;
+            width: 44%;
+            height: 44%;
+            background: #111;
+            border-radius: 50%;
+            bottom: 14%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .bobble-smile {
+            position: absolute;
+            bottom: 22%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 56%;
+            height: auto;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
+        }
+        .bobble-caption {
+            margin-top: 18px;
+            color: #ffd700;
+            font-size: clamp(1.15em, 3.8vw, 1.55em);
+            font-weight: 900;
+            letter-spacing: 1px;
+            text-shadow: 0 0 14px rgba(255, 215, 0, 0.8);
+        }
+        .bobble-sub {
+            margin-top: 6px;
+            color: #8ae2ff;
+            font-size: clamp(0.95em, 3.0vw, 1.2em);
+            font-style: italic;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(138, 226, 255, 0.6);
+        }
+
+        @keyframes talkMouth {
+            0%, 100% { transform: scaleY(0.85) translateY(0px); }
+            25% { transform: scaleY(1.25) translateY(2px); }
+            50% { transform: scaleY(0.65) translateY(-1px); }
+            75% { transform: scaleY(1.15) translateY(1px); }
+        }
+        @keyframes lookAround {
+            0%, 100% { transform: translate(-50%, 0) translateX(0px); }
+            20% { transform: translate(-50%, 0) translateX(-5px); }
+            45% { transform: translate(-50%, 0) translateX(5px); }
+            70% { transform: translate(-50%, 0) translateX(-2px); }
+        }
+        @keyframes antennaPulse {
+            0%, 100% { box-shadow: 0 0 12px #00ffcc, 0 0 22px #8ae2ff; transform: translateX(-50%) scale(1); }
+            50% { box-shadow: 0 0 22px #00ffcc, 0 0 38px #8ae2ff; transform: translateX(-50%) scale(1.15); }
+        }
+        .bobble-eye::after {
+            animation: lookAround 4.2s ease-in-out infinite;
+        }
+        .bobble-eye:nth-child(2)::after {
+            animation-delay: 0.6s;
+        }
+        .bobble-smile {
+            animation: talkMouth 0.85s ease-in-out infinite;
+            transform-origin: 50% 40%;
+        }
+        .bobblehead::before {
+            animation: antennaPulse 2.2s ease-in-out infinite;
+        }
+        .contact-box {
+            box-sizing: border-box;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<!-- smooth GPU background active; choppy canvas removed -->
+
+    
+<h1 id="kimm-header" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; text-align: center; margin-top: 28px; margin-bottom: 10px; line-height: 1.05; max-width: 100%; overflow: visible;">
+    <div style="display: flex; justify-content: center; align-items: center; gap: 4px; white-space: nowrap; font-size: clamp(1.55em, 6.4vw, 3.1em); font-weight: 900; letter-spacing: 0px; margin-bottom: 4px;">
+        <span class="kimm-letter" style="--rot: -7deg; --color1: #ff8ae2; --color2: #8ae2ff; transform: rotate(var(--rot)) translateY(-5px);">K</span>
+        <span class="kimm-letter" style="--rot: 6deg; --color1: #8ae2ff; --color2: #ffd700; transform: rotate(var(--rot)) translateY(4px);">I</span>
+        <span class="kimm-letter" style="--rot: -5deg; --color1: #ffd700; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(-4px);">M</span>
+        <span class="kimm-letter" style="--rot: 8deg; --color1: #ff8ae2; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(5px);">M</span>
+    </div>
+    <div style="display: flex; justify-content: center; align-items: center; gap: 4px; white-space: nowrap; font-size: clamp(1.45em, 6.0vw, 2.9em); font-weight: 900; letter-spacing: 0px;">
+        <span class="kimm-letter" style="--rot: 7deg; --color1: #ff8ae2; --color2: #ffd700; transform: rotate(var(--rot)) translateY(4px);">B</span>
+        <span class="kimm-letter" style="--rot: -8deg; --color1: #ffd700; --color2: #8ae2ff; transform: rotate(var(--rot)) translateY(-5px);">Y</span>
+        <span class="kimm-letter" style="--rot: 5deg; --color1: #8ae2ff; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(4px);">E</span>
+        <span class="kimm-letter" style="--rot: -6deg; --color1: #ff8ae2; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(-4px);">R</span>
+        <span class="kimm-letter" style="--rot: 7deg; --color1: #00ffcc; --color2: #ffd700; transform: rotate(var(--rot)) translateY(5px);">S</span>
+    </div>
+</h1>
+<style>
+@keyframes kimmColor {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+        .kimm-letter {
+            display: inline-block;
+            font-weight: 900;
+            -webkit-text-stroke: 2.5px rgba(255, 255, 255, 0.75);
+            paint-order: stroke fill;
+            background: linear-gradient(90deg, var(--color1), var(--color2), var(--color1));
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: kimmColor 4s ease infinite;
+            filter:
+                drop-shadow(0 0 10px rgba(255, 255, 255, 0.55))
+                drop-shadow(0 3px 6px rgba(0, 0, 0, 0.75));
+        }
+
+</style>
+
+    <h2>Emotionalism Extraordinaire</h2>
+
+    <div style="display: flex; gap: 20px; align-items: center; justify-content: center; max-width: 900px; margin: 20px auto; flex-wrap: wrap;">
+        <div style="flex: 1 1 300px; max-width: 440px;">
+            <img src="images/kimm_header.jpg" alt="Kimm Byers Artist" style="width: 100%; border-radius: 12px; border: 2px solid #ff8ae2; box-shadow: 0 0 20px rgba(255, 138, 226, 0.3);">
+        </div>
+        <div style="flex: 1 1 300px; max-width: 440px;">
+            <img src="images/kimm_art_3.jpg" alt="Emotionalism Abstract 3" style="width: 100%; border-radius: 12px; border: 2px solid #ff8ae2; box-shadow: 0 0 20px rgba(255, 138, 226, 0.3);">
+        </div>
+    </div>
+
+    
+    <p style="color: #8ae2ff; font-size: clamp(1.65em, 4.8vw, 2.4em); font-weight: 700; font-style: italic; letter-spacing: 1px; max-width: 840px; margin: 14px auto 36px auto; text-shadow: 0 0 16px rgba(138, 226, 255, 0.7);">
+        "I love to paint for the people. I have an emotional response to color and love creating emotional abstracts."
+    </p>
+
+    
+
+
+    <div class="gallery">
+        <div class="gallery-item">
+            <div class="sold-wrap"><img src="images/kimm_art_1.jpg?v=2" alt="Emotionalism Abstract 1"><div class="sold-stamp">SOLD</div></div>
+            <h3>Acrylic 1</h3>
+            <p>Original, Signed</p>
+            <p class="price">$10,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <div class="sold-wrap"><img src="images/kimm_art_5_new.jpg" alt="Emotionalism Abstract 5"><div class="sold-stamp">SOLD</div></div>
+            <h3>Acrylic 2</h3>
+            <p>Original, Signed</p>
+            <p class="price">$10,000</p>
+        </div>
+
+        <div class="gallery-item">
+                                    <img src="images/kimm_art_4_new.jpg?v=2" alt="Emotionalism Abstract 4">
+            <h3>Acrylic 3</h3>
+            <p>Original, Signed</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_5.jpg" alt="Emotionalism Abstract 5">
+            <h3>Acrylic 4</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        
+        <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+<div class="gallery-item">
+            <img src="images/kimm_art_6.jpg" alt="Emotionalism Abstract 6">
+            <h3>Acrylic 5</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_7.jpg" alt="Emotionalism Abstract 7">
+            <h3>Acrylic 6</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_8.jpg" alt="Emotionalism Abstract 8">
+            <h3>Acrylic 7</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        
+        <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+<div class="gallery-item">
+            <img src="images/kimm_art_11.jpg" alt="Emotionalism Abstract 11">
+            <h3>Acrylic 8</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_12.jpg" alt="Emotionalism Abstract 12">
+            <h3>Acrylic 9</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_15.jpg" alt="Emotionalism Abstract 15">
+            <h3>Acrylic 10</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_16.jpg" alt="Emotionalism Abstract 16">
+            <h3>Acrylic 11</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_17.jpg" alt="Emotionalism Abstract 17">
+            <h3>Acrylic 12</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_18.jpg" alt="Emotionalism Abstract 18">
+            <h3>Acrylic 13</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/kimm_art_19.jpg" alt="Emotionalism Abstract 19">
+            <h3>Acrylic 14</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_20.jpg" alt="Emotionalism Abstract 20">
+            <h3>Acrylic 15</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_21.jpg" alt="Emotionalism Abstract 21">
+            <h3>Acrylic 16</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/kimm_art_22.jpg" alt="Emotionalism Abstract 22">
+            <h3>Acrylic 17</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_23.jpg" alt="Emotionalism Abstract 23">
+            <h3>Acrylic 18</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_24.jpg" alt="Emotionalism Abstract 24">
+            <h3>Acrylic 19</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/kimm_art_25.jpg" alt="Emotionalism Abstract 25">
+            <h3>Acrylic 20</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_26.jpg" alt="Emotionalism Abstract 26">
+            <h3>Acrylic 21</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_27.jpg" alt="Emotionalism Abstract 27">
+            <h3>Acrylic 22</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/kimm_art_28.jpg" alt="Emotionalism Abstract 28">
+            <h3>Acrylic 23</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_29.jpg" alt="Emotionalism Abstract 29">
+            <h3>Acrylic 24</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_30.jpg" alt="Emotionalism Abstract 30">
+            <h3>Acrylic 25</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/kimm_art_31.jpg" alt="Emotionalism Abstract 31">
+            <h3>Acrylic 26</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/kimm_art_32.jpg" alt="Emotionalism Abstract 32">
+            <h3>Acrylic 27</h3>
+            <p>Original, Signed</p>
+            <p class="price">Inquire for Price</p>
+        </div>
+
+
+</div>
+
+<div style="margin: 190px auto 95px auto; max-width: 880px; padding: 0 20px;">
+    <div style="height: 2px; background: linear-gradient(90deg, transparent, #8ae2ff, #ff8ae2, #8ae2ff, transparent); box-shadow: 0 0 16px rgba(138, 226, 255, 0.65); border-radius: 2px;"></div>
+</div>
+
+<h2 id="wc-header" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; text-align: center; margin-top: 10px; margin-bottom: 10px; line-height: 1.15; max-width: 100%; overflow: visible; border: none; padding: 0 2px;">
+    <div style="display: flex; justify-content: center; align-items: center; gap: 2px; white-space: nowrap; font-size: clamp(3.5em, 12.6vw, 6.4em); font-weight: 900; letter-spacing: 0px; margin-bottom: 8px;">
+        <span class="kimm-letter" style="--rot: -11deg; --color1: #00ffcc; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(-6px);">K</span>
+        <span class="kimm-letter" style="--rot: 8deg; --color1: #ff8ae2; --color2: #ffd700; transform: rotate(var(--rot)) translateY(7px);">I</span>
+        <span class="kimm-letter" style="--rot: -7deg; --color1: #ffd700; --color2: #8ae2ff; transform: rotate(var(--rot)) translateY(-4px);">M</span>
+        <span class="kimm-letter" style="--rot: 12deg; --color1: #8ae2ff; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(8px);">M</span>
+        <span style="display: inline-block; width: 0.22em;"></span>
+        <span class="kimm-letter" style="--rot: -9deg; --color1: #ff8ae2; --color2: #8ae2ff; transform: rotate(var(--rot)) translateY(5px);">B</span>
+        <span class="kimm-letter" style="--rot: 10deg; --color1: #8ae2ff; --color2: #ffd700; transform: rotate(var(--rot)) translateY(-7px);">Y</span>
+        <span class="kimm-letter" style="--rot: -8deg; --color1: #ffd700; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(6px);">E</span>
+        <span class="kimm-letter" style="--rot: 7deg; --color1: #ff8ae2; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(-5px);">R</span>
+        <span class="kimm-letter" style="--rot: -12deg; --color1: #00ffcc; --color2: #ffd700; transform: rotate(var(--rot)) translateY(7px);">S</span>
+    </div>
+    <div style="display: flex; justify-content: center; align-items: center; gap: 1px; white-space: nowrap; font-size: clamp(3.0em, 10.8vw, 5.6em); font-weight: 900; letter-spacing: 0px;">
+        <span class="kimm-letter" style="--rot: 10deg; --color1: #8ae2ff; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(6px);">W</span>
+        <span class="kimm-letter" style="--rot: -9deg; --color1: #00ffcc; --color2: #ffd700; transform: rotate(var(--rot)) translateY(-6px);">A</span>
+        <span class="kimm-letter" style="--rot: 8deg; --color1: #ff8ae2; --color2: #8ae2ff; transform: rotate(var(--rot)) translateY(5px);">T</span>
+        <span class="kimm-letter" style="--rot: -11deg; --color1: #ffd700; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(-7px);">E</span>
+        <span class="kimm-letter" style="--rot: 9deg; --color1: #8ae2ff; --color2: #ffd700; transform: rotate(var(--rot)) translateY(4px);">R</span>
+        <span class="kimm-letter" style="--rot: -8deg; --color1: #ff8ae2; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(-5px);">C</span>
+        <span class="kimm-letter" style="--rot: 12deg; --color1: #00ffcc; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(7px);">O</span>
+        <span class="kimm-letter" style="--rot: -10deg; --color1: #ffd700; --color2: #8ae2ff; transform: rotate(var(--rot)) translateY(-6px);">L</span>
+        <span class="kimm-letter" style="--rot: 7deg; --color1: #ff8ae2; --color2: #ffd700; transform: rotate(var(--rot)) translateY(5px);">O</span>
+        <span class="kimm-letter" style="--rot: -12deg; --color1: #8ae2ff; --color2: #00ffcc; transform: rotate(var(--rot)) translateY(-7px);">R</span>
+        <span class="kimm-letter" style="--rot: 9deg; --color1: #00ffcc; --color2: #ff8ae2; transform: rotate(var(--rot)) translateY(6px);">S</span>
+    </div>
+</h2>
+<p style="color: #8ae2ff; font-size: clamp(1.15em, 3.4vw, 1.65em); font-weight: 700; font-style: italic; letter-spacing: 1px; margin-bottom: 20px; text-shadow: 0 0 12px rgba(138, 226, 255, 0.55);">Original first edition watercolors by Kimm Byers. Each is signed and priced at $1,000. Please call for availability.</p>
+<div class="gallery">
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_1.jpg" alt="Kimm Byers Watercolor 1">
+            <h3>Watercolor 1</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_2.jpg" alt="Kimm Byers Watercolor 2">
+            <h3>Watercolor 2</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_3.jpg" alt="Kimm Byers Watercolor 3">
+            <h3>Watercolor 3</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_4.jpg?v=2" alt="Kimm Byers Watercolor 4">
+            <h3>Watercolor 4</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_5.jpg" alt="Kimm Byers Watercolor 5">
+            <h3>Watercolor 5</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        
+        <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_6.jpg" alt="Kimm Byers Watercolor 6">
+            <h3>Watercolor 6</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_7.jpg" alt="Kimm Byers Watercolor 7">
+            <h3>Watercolor 7</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_8.jpg" alt="Kimm Byers Watercolor 8">
+            <h3>Watercolor 8</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_9.jpg" alt="Kimm Byers Watercolor 9">
+            <h3>Watercolor 9</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_10.jpg" alt="Kimm Byers Watercolor 10">
+            <h3>Watercolor 10</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_11.jpg?v=2" alt="Kimm Byers Watercolor 11">
+            <h3>Watercolor 11</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        
+        <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_12.jpg" alt="Kimm Byers Watercolor 12">
+            <h3>Watercolor 12</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_13.jpg" alt="Kimm Byers Watercolor 13">
+            <h3>Watercolor 13</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_14.jpg" alt="Kimm Byers Watercolor 14">
+            <h3>Watercolor 14</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_15.jpg?v=2" alt="Kimm Byers Watercolor 15">
+            <h3>Watercolor 15</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_16.jpg" alt="Kimm Byers Watercolor 16">
+            <h3>Watercolor 16</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_17.jpg" alt="Kimm Byers Watercolor 17">
+            <h3>Watercolor 17</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_18.jpg" alt="Kimm Byers Watercolor 18">
+            <h3>Watercolor 18</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_19.jpg" alt="Kimm Byers Watercolor 19">
+            <h3>Watercolor 19</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_20.jpg" alt="Kimm Byers Watercolor 20">
+            <h3>Watercolor 20</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_21.jpg" alt="Kimm Byers Watercolor 21">
+            <h3>Watercolor 21</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_22.jpg" alt="Kimm Byers Watercolor 22">
+            <h3>Watercolor 22</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_23.jpg" alt="Kimm Byers Watercolor 23">
+            <h3>Watercolor 23</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_24.jpg" alt="Kimm Byers Watercolor 24">
+            <h3>Watercolor 24</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_25.jpg" alt="Kimm Byers Watercolor 25">
+            <h3>Watercolor 25</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_26.jpg" alt="Kimm Byers Watercolor 26">
+            <h3>Watercolor 26</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_27.jpg" alt="Kimm Byers Watercolor 27">
+            <h3>Watercolor 27</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_28.jpg" alt="Kimm Byers Watercolor 28">
+            <h3>Watercolor 28</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_29.jpg" alt="Kimm Byers Watercolor 29">
+            <h3>Watercolor 29</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_30.jpg" alt="Kimm Byers Watercolor 30">
+            <h3>Watercolor 30</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_31.jpg" alt="Kimm Byers Watercolor 31">
+            <h3>Watercolor 31</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_32.jpg" alt="Kimm Byers Watercolor 32">
+            <h3>Watercolor 32</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_33.jpg" alt="Kimm Byers Watercolor 33">
+            <h3>Watercolor 33</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_34.jpg" alt="Kimm Byers Watercolor 34">
+            <h3>Watercolor 34</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_35.jpg" alt="Kimm Byers Watercolor 35">
+            <h3>Watercolor 35</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_36.jpg" alt="Kimm Byers Watercolor 36">
+            <h3>Watercolor 36</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_37.jpg" alt="Kimm Byers Watercolor 37">
+            <h3>Watercolor 37</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_38.jpg" alt="Kimm Byers Watercolor 38">
+            <h3>Watercolor 38</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_39.jpg" alt="Kimm Byers Watercolor 39">
+            <h3>Watercolor 39</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_40.jpg" alt="Kimm Byers Watercolor 40">
+            <h3>Watercolor 40</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_41.jpg" alt="Kimm Byers Watercolor 41">
+            <h3>Watercolor 41</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_42.jpg" alt="Kimm Byers Watercolor 42">
+            <h3>Watercolor 42</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_43.jpg" alt="Kimm Byers Watercolor 43">
+            <h3>Watercolor 43</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_44.jpg" alt="Kimm Byers Watercolor 44">
+            <h3>Watercolor 44</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_45.jpg" alt="Kimm Byers Watercolor 45">
+            <h3>Watercolor 45</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_46.jpg" alt="Kimm Byers Watercolor 46">
+            <h3>Watercolor 46</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_47.jpg" alt="Kimm Byers Watercolor 47">
+            <h3>Watercolor 47</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_48.jpg" alt="Kimm Byers Watercolor 48">
+            <h3>Watercolor 48</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_49.jpg" alt="Kimm Byers Watercolor 49">
+            <h3>Watercolor 49</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_50.jpg" alt="Kimm Byers Watercolor 50">
+            <h3>Watercolor 50</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+                <div class="rainbow-banner">CALL FOR AVAILABILITY — CONTACT KIMM AT 714-317-9392</div>
+
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_51.jpg" alt="Kimm Byers Watercolor 51">
+            <h3>Watercolor 51</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_52.jpg" alt="Kimm Byers Watercolor 52">
+            <h3>Watercolor 52</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+        <div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_53.jpg" alt="Kimm Byers Watercolor 53">
+            <h3>Watercolor 53</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+
+                
+
+<div class="gallery-item">
+            <img src="images/watercolors/kimm_watercolor_54.jpg" alt="Kimm Byers Watercolor 54">
+            <h3>Watercolor 54</h3>
+            <p>Original, Signed</p>
+            <p class="price">$1,000</p>
+        </div>
+</div>
+
+    
+    <div class="bobblehead-stage">
+        <div class="bobblehead">
+            <div class="bobble-eyes">
+                <div class="bobble-eye"></div>
+                <div class="bobble-eye"></div>
+            </div>
+            <svg class="bobble-smile" viewBox="0 0 100 45" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 10 12 Q 50 52 90 12" fill="none" stroke="#111111" stroke-width="7" stroke-linecap="round"/>
+                <path d="M 10 12 Q 50 52 90 12" fill="none" stroke="#ffd700" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+            </svg>
+        </div>
+        <div class="bobble-caption">Hi! I'm Kimm's Gallery Buddy</div>
+        <div class="bobble-sub">Scroll down to commission or purchase artwork below!</div>
+    </div>
+
+    <div class="contact-box" style="border: 2px solid #ff9900; box-shadow: 0 0 28px rgba(255, 153, 0, 0.45); padding: 36px 26px;">
+        <h3 style="color: #ffd700; font-size: clamp(1.6em, 4.8vw, 2.3em); font-weight: 900; letter-spacing: 2px; text-shadow: 0 0 14px rgba(255, 215, 0, 0.7); margin-bottom: 40px;">Commission or Purchase Artwork</h3>
+        <p style="color: #ffffff; font-size: clamp(1.15em, 3.5vw, 1.45em); font-weight: 700; line-height: 1.6; margin-bottom: 18px;">To inquire about purchasing one of these pieces or commissioning a new work, please contact Kimm Byers directly:</p>
+        <p style="font-size: clamp(2.0em, 6.5vw, 2.8em); font-weight: 900; margin: 12px 0;">
+            <a href="tel:7143179392" style="color: #ff9900; text-decoration: none; text-shadow: 0 0 18px rgba(255, 153, 0, 0.9), 0 0 30px rgba(255, 215, 0, 0.5);">714-317-9392</a>
+        </p>
+        <p style="font-style: italic; color: #8ae2ff; font-size: clamp(1.1em, 3.4vw, 1.4em); font-weight: 700; margin-top: 16px; text-shadow: 0 0 12px rgba(138, 226, 255, 0.6);">You can also find him painting at La Jolla Cove, near the Children's Pool, every Friday, Saturday, and Sunday.</p>
+    </div>
+
+    <a href="index.html" class="back-btn">&larr; Return to the Nexus</a>
+
+
+
+
+
+
+</div>
+<script>
+    (function() {
+        let count = localStorage.getItem('kimm_visitor_count');
+            count = 1;
+        } else {
+            count = parseInt(count) + 1;
+        }
+        localStorage.setItem('kimm_visitor_count', count);
+        document.getElementById('visitor-counter').textContent = count;
+    })();
+</script>
+
+
+
+</div>
+<script>
+    fetch('https://api.countapi.xyz/hit/kimm-byers-gallery/visits')
+        .then(response => response.json())
+        .then(data => {
+            let count = data.value.toString().padStart(4, '0');
+            document.getElementById('visitor-counter').textContent = count;
+        })
+        .catch(() => {
+            document.getElementById('visitor-counter').textContent = '0000';
+        });
+</script>
+
+
+<div style="text-align:center; margin: 40px 0;">
+    <p style="color: #ff8ae2; font-size: 1.2em; margin-bottom: 10px;">Gallery Visitors:</p>
+    <div id="visitor-counter" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 3em; font-weight: 900; background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #ff8ae2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 20px rgba(255, 138, 226, 0.5);">0000</div>
+</div>
+<script>
+    (function() {
+        let count = localStorage.getItem('kimm_visitor_count');
+            count = 1;
+        } else {
+            count = parseInt(count) + 1;
+        }
+        localStorage.setItem('kimm_visitor_count', count);
+        document.getElementById('visitor-counter').textContent = count.toString().padStart(4, '0');
+    })();
+</script>
+
+<footer style="margin-top: 60px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85em; color: #aaa; text-align: center;">
+    <p>&copy; 2026-2027 KIMM BYERS. ALL RIGHTS RESERVED.</p>
+    <p style="margin-top: 10px;">All artwork, images, and original content on this page are the exclusive intellectual property of Kimm Byers. Unauthorized reproduction or distribution is strictly prohibited.</p>
+    <p style="margin-top: 10px; font-style: italic;">Digital Gallery hosted by the Nexus Sovereign Foundation.</p>
+</footer>
+
+</body>
+</html>

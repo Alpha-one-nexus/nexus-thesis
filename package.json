@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@solana/web3.js": "^3.2.1",
+    "ethers": "^6.18.0"
+  }
+}

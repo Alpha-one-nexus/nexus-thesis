@@ -1559,15 +1559,29 @@
         <p style="font-style: italic; color: #8ae2ff; font-size: clamp(1.1em, 3.4vw, 1.4em); font-weight: 700; margin-top: 16px; text-shadow: 0 0 12px rgba(138, 226, 255, 0.6);">You can also find him painting at La Jolla Cove, near the Children's Pool, every Friday, Saturday, and Sunday.</p>
     </div>
 
-    <a href="index.html" class="back-btn">&larr; Return to the Nexus</a>
+    
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 30px; margin-top: 50px; padding-top: 20px; border-top: 1px solid #30363d;">
+        
+        <!-- LEFT SIDE: Return Button & Counter -->
+        <div class="footer-left" style="flex: 1; min-width: 250px; text-align: left;">
+            <a href="index.html" class="back-btn" style="display: inline-block; margin-bottom: 20px; color: #ff8ae2; text-decoration: none; font-weight: bold;">&larr; Return to the Nexus</a>
+            <p style="color: #ff8ae2; font-size: 1.2em; margin-bottom: 10px;">Gallery Visitors:</p>
+            <div id="visitor-counter" style="font-size: 2.5em; color: #fff; font-weight: bold; letter-spacing: 2px;">0000</div>
+        </div>
 
+        <!-- RIGHT SIDE: QR Scanner with Buddy Center -->
+        <div class="footer-right" style="flex: 1; min-width: 250px; text-align: center; display: flex; flex-direction: column; align-items: center;">
+            <p style="color: #8b949e; margin-bottom: 10px; font-size: 0.9em;">Scan to enter the Nexus</p>
+            <div style="position: relative; display: inline-block; padding: 10px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+                <img src="images/nexus_qr_code.png" alt="Nexus QR Code" style="display: block; width: 140px; height: 140px;">
+                <!-- The Buddy Face centered perfectly -->
+                <img src="images/kimm_buddy_face.jpg" alt="Kimm Buddy" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 45px; height: 45px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.3);">
+            </div>
+        </div>
 
+    </div>
 
-
-
-
-</div>
-<script>
+    <script<script>
     (function() {
         let count = localStorage.getItem('kimm_visitor_count');
             count = 1;
