@@ -1564,17 +1564,17 @@
         
         <!-- LEFT SIDE: Return Button & Counter -->
         
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 40px; margin-top: 50px; padding: 20px;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; flex-direction: column; gap: 40px; margin-top: 50px; padding: 20px;">
         
         <!-- LEFT SIDE: Big Button & Glowing Counter -->
-        <div style="flex: 1; min-width: 300px; text-align: left; display: flex; flex-direction: column; align-items: flex-start;">
+        <div style="flex: 0 1 auto; min-width: 280px; text-align: center; display: flex; flex-direction: column; align-items: center;">
             <a href="index.html" class="back-btn" style="display: inline-block; padding: 15px 30px; font-size: 1.5em; margin-bottom: 30px; color: #ff8ae2; text-decoration: none; font-weight: bold; border: 2px solid #ff8ae2; border-radius: 10px;">&larr; Return to the Nexus</a>
             <p style="color: #ff8ae2; font-size: 1.5em; margin-bottom: 10px; font-weight: bold;">Gallery Visitors:</p>
             <div id="visitor-counter" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 4em; font-weight: 900; background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #ff8ae2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 20px rgba(255, 138, 226, 0.5);">0000</div>
         </div>
 
         <!-- RIGHT SIDE: Big QR Scanner -->
-        <div style="flex: 1; min-width: 300px; text-align: center; display: flex; flex-direction: column; align-items: center;">
+        <div style="flex: 0 1 auto; min-width: 280px; text-align: center; display: flex; flex-direction: column; align-items: center;">
             <p style="color: #8b949e; margin-bottom: 15px; font-size: 1.2em;">Scan to enter the Nexus</p>
             <div style="position: relative; display: inline-block; padding: 15px; background: #fff; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.5);">
                 <img src="images/nexus_qr_code.png" alt="Nexus QR Code" style="display: block; width: 250px; height: 250px;">
@@ -1593,7 +1593,9 @@
         })();
     </script>
 
-const buddy = document.querySelector('.bobblehead');
+<script>
+(function() {
+    const buddy = document.querySelector('.bobblehead');
     if (!buddy) return;
     const hops = ['chaos-a', 'chaos-b', 'chaos-c'];
 
@@ -1626,5 +1628,11 @@ const buddy = document.querySelector('.bobblehead');
 </script>
 
 
+
+    <div style="text-align:center; margin-top:40px; padding-top:20px; border-top:1px solid #30363d; color:#8b949e; font-size:0.85em; line-height:1.6;">
+        &copy; 2026-2027 KIMM BYERS. ALL RIGHTS RESERVED.<br>
+        All artwork, images, and original content on this page are the exclusive intellectual property of Kimm Byers. Unauthorized reproduction or distribution is strictly prohibited.<br>
+        <em>Digital Gallery hosted by the Nexus Sovereign Foundation.</em>
+    </div>
 </body>
 </html>
