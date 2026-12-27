@@ -398,8 +398,8 @@
         .bobblehead-layout .bobblehead-stage {
             margin: 0;
             flex: 0 0 auto;
-            min-height: 220px;
-            padding-bottom: 40px;
+            min-height: 480px;
+            padding-bottom: 180px;
         }
         .bobblehead-layout .bobble-caption,
         .bobblehead-layout .bobble-sub {
@@ -515,18 +515,29 @@
         .bobblehead:active {
             transform: scale(0.95) rotate(-3deg);
         }
-        @keyframes happyBounce {
-            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-            35% { transform: translateY(-18px) rotate(-7deg) scale(1.06); }
-            65% { transform: translateY(-6px) rotate(5deg) scale(1.02); }
-        }
-        @keyframes microBounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
-        }
-        .bobblehead.micro-bounce {
-            animation: microBounce 0.4s ease-in-out 2;
-        }
+        
+@keyframes chaosHopA {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+    20% { transform: translate(-18px, -48px) rotate(-14deg) scale(1.10, 0.90); }
+    45% { transform: translate(20px, -64px) rotate(12deg) scale(0.92, 1.12); }
+    70% { transform: translate(-12px, -28px) rotate(-8deg) scale(1.08, 0.94); }
+}
+@keyframes chaosHopB {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+    25% { transform: translate(22px, -52px) rotate(16deg) scale(0.92, 1.10); }
+    55% { transform: translate(-20px, -70px) rotate(-14deg) scale(1.10, 0.88); }
+    80% { transform: translate(10px, -32px) rotate(6deg) scale(0.96, 1.06); }
+}
+@keyframes chaosHopC {
+    0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1, 1); }
+    30% { transform: translate(-24px, -56px) rotate(-18deg) scale(1.12, 0.86); }
+    60% { transform: translate(14px, -78px) rotate(14deg) scale(0.88, 1.14); }
+    85% { transform: translate(-6px, -26px) rotate(-4deg) scale(1.05, 0.96); }
+}
+.bobblehead.chaos-a { animation: chaosHopA 1.1s cubic-bezier(.34,1.56,.64,1) 1; }
+.bobblehead.chaos-b { animation: chaosHopB 1.25s cubic-bezier(.34,1.56,.64,1) 1; }
+.bobblehead.chaos-c { animation: chaosHopC 1.4s cubic-bezier(.34,1.56,.64,1) 1; }
+
         .bobblehead.bounce {
             animation: happyBounce 0.55s ease-in-out;
         }
@@ -1701,47 +1712,41 @@
 
 
 
+
 <script>
 (function() {
     const buddy = document.querySelector('.bobblehead');
     if (!buddy) return;
+    const hops = ['chaos-a', 'chaos-b', 'chaos-c'];
 
-    // Periodic walk cycle — every ~10 seconds he takes a brief stroll in place
-    // Initial walk after 4s, then every 12s
-    // Tap triggers wave + bounce (existing .bounce class) + a brief walk gesture
-    buddy.addEventListener('click', () => {
-        buddy.classList.remove('bounce');
+    function chaosBurst() {
+        if (buddy.classList.contains('speaking')) return;
+        const cls = hops[Math.floor(Math.random() * hops.length)];
+        buddy.classList.remove('chaos-a', 'chaos-b', 'chaos-c');
         void buddy.offsetWidth;
-        buddy.classList.add('bounce');
-        setTimeout(() => buddy.classList.remove('bounce'), 650);
+        buddy.classList.add(cls);
+        setTimeout(() => buddy.classList.remove(cls), 1500);
+    }
+
+    function scheduleNext() {
+        const delay = 3200 + Math.random() * 2400;
+        setTimeout(() => {
+            chaosBurst();
+            scheduleNext();
+        }, delay);
+    }
+    scheduleNext();
+
+    buddy.addEventListener('click', () => {
+        buddy.classList.remove('chaos-a', 'chaos-b', 'chaos-c');
+        void buddy.offsetWidth;
+        const cls = hops[Math.floor(Math.random() * hops.length)];
+        buddy.classList.add(cls);
+        setTimeout(() => buddy.classList.remove(cls), 1500);
     });
 })();
 </script>
 
-
-<script>
-(function() {
-    const buddy = document.querySelector('.bobblehead');
-    if (!buddy) return;
-
-    function triggerBounceBurst() {
-        // one big happy bounce + two small micro bounces
-        buddy.classList.remove('bounce');
-        void buddy.offsetWidth;
-        buddy.classList.add('bounce');
-        setTimeout(() => {
-            buddy.classList.remove('bounce');
-            buddy.classList.add('micro-bounce');
-            setTimeout(() => buddy.classList.remove('micro-bounce'), 900);
-        }, 600);
-    }
-
-    // every ~9 seconds, bounce a couple times then settle back
-    setInterval(triggerBounceBurst, 9000);
-    // initial gentle bounce after 3s
-    setTimeout(triggerBounceBurst, 3000);
-})();
-</script>
 
 </body>
 </html>
