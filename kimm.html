@@ -1575,9 +1575,33 @@
 
 
 
+
+<style>
+.rainbow-counter{
+  font-family:'Comic Neue','Comic Sans MS',cursive;
+  font-size:5em; font-weight:900; letter-spacing:3px;
+  background:linear-gradient(90deg,#ff004c,#ff8a00,#ffe600,#39ff14,#00e5ff,#7b2dff,#ff00d4,#ff004c);
+  background-size:300% auto;
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent;
+  display:inline-block;
+  animation:rainbowShift 2.5s linear infinite, counterPulse 1.4s ease-in-out infinite;
+  filter:drop-shadow(0 0 10px rgba(255,255,255,0.25));
+}
+.rainbow-label{
+  font-size:1.6em; font-weight:700; margin-bottom:10px; display:inline-block;
+  background:linear-gradient(90deg,#ff004c,#ff8a00,#ffe600,#39ff14,#00e5ff,#7b2dff,#ff00d4,#ff004c);
+  background-size:300% auto;
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:transparent;
+  animation:rainbowShift 2.5s linear infinite;
+}
+@keyframes rainbowShift{0%{background-position:0% center;}100%{background-position:300% center;}}
+@keyframes counterPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+</style>
 <div style="text-align:left; margin: 40px 0;">
-    <p style="color: #ff8ae2; font-size: 1.2em; margin-bottom: 10px;">Gallery Visitors:</p>
-    <div id="visitor-counter" style="font-family: 'Comic Neue', 'Comic Sans MS', cursive; font-size: 3em; font-weight: 900; background: linear-gradient(90deg, #ff8ae2, #8ae2ff, #ffd700, #ff8ae2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 20px rgba(255, 138, 226, 0.5);">0000</div>
+    <p class="rainbow-label">Gallery Visitors:</p>
+    <div id="visitor-counter" class="rainbow-counter">0000</div>
 </div>
 
 
