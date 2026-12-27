@@ -1599,9 +1599,10 @@
 @keyframes rainbowShift{0%{background-position:0% center;}100%{background-position:300% center;}}
 @keyframes counterPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
 </style>
-<div style="text-align:left; margin: 40px 0;">
+<div style="display:flex; align-items:center; justify-content:center; gap:28px; margin: 40px 0; text-align:center;">
     <p class="rainbow-label">Gallery Visitors:</p>
     <div id="visitor-counter" class="rainbow-counter">0000</div>
+    <p class="rainbow-label">Gallery Visitors:</p>
 </div>
 
 
@@ -1756,9 +1757,9 @@
 
 <script>
 (function(){
-  var n = parseInt(localStorage.getItem('kimm_visitor_count')) || 0;
+  var n = parseInt(localStorage.getItem('kimm_visitor_count_v2')) || 0;
   n = n + 1;
-  localStorage.setItem('kimm_visitor_count', n);
+  localStorage.setItem('kimm_visitor_count_v2', n);
   var el = document.getElementById('visitor-counter');
   if (el) el.textContent = String(n).padStart(4,'0');
 })();
