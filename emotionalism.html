@@ -223,8 +223,8 @@
 
   <div class="unlock-box" id="unlockBox">
     <h3 style="color:#ffcc00; margin-top:0;">Your Sovereign Emotionalism Piece</h3>
-    <p>This preview is watermarked. Unlock the high-resolution, signed digital edition (Kimm Byers + Ξ) for <strong>$20</strong>.</p>
-    <a href="order.html" class="unlock-btn">Unlock High-Res — $20</a>
+    <p>This preview is watermarked. Unlock the high-resolution, signed digital edition (Kimm Byers + Ξ) for <strong>$50</strong>.</p>
+    <a href="order.html" class="unlock-btn">Unlock High-Res — $50</a>
     <p style="margin-top:14px; font-size:0.9em; color:#ccc;">
       Want a physical original hand-painted by Kimm?
       <a href="tel:7143179392" class="commission-link">Call 714-317-9392</a> — or find him at La Jolla Cove, Children's Pool, Fri–Sun.
@@ -376,7 +376,7 @@ function drawArt(prompt, intensity) {
   ctx.textAlign = 'center';
   ctx.translate(W/2, H/2);
   ctx.rotate(-Math.PI / 6);
-  ctx.fillText('PREVIEW · UNLOCK $20', 0, 0);
+  ctx.fillText('PREVIEW · UNLOCK', 0, 0);
   ctx.restore();
 
   document.getElementById('unlockBox').style.display = 'block';
@@ -405,6 +405,17 @@ const piece = params.get('piece');
 if (piece) {
   document.getElementById('prompt').value = `Digital edition of: ${piece}`;
   drawArt(piece, 'vivid');
+}
+
+// Dynamic tier price from URL (?price=50|1000|2500)
+const priceParam = params.get('price');
+const tierPrice = priceParam ? parseInt(priceParam, 10) : 50;
+if (!isNaN(tierPrice)) {
+  const formatted = '$' + tierPrice.toLocaleString('en-US');
+  const unlockBtn = document.querySelector('.unlock-btn');
+  if (unlockBtn) unlockBtn.textContent = 'Unlock High-Res — ' + formatted;
+  const unlockStrong = document.querySelector('.unlock-box strong');
+  if (unlockStrong) unlockStrong.textContent = formatted;
 }
 </script>
 </body>
