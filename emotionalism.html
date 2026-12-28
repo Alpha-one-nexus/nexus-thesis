@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sovereign Emotionalism Studio — Kimm Byers × Nexus</title>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 50% 20%, #1a1033 0%, #070712 80%);
+    color: #fff;
+    font-family: 'Comic Neue', 'Comic Sans MS', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .studio-wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(1.6em, 5vw, 2.6em);
+    background: linear-gradient(90deg, #ff00cc, #ffcc00, #00ffcc, #ff00cc);
+    background-size: 300% 300%;
+    animation: glow 5s ease infinite;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  @keyframes glow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  .subtitle {
+    color: #b8c7ff;
+    font-size: 0.95em;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  .bobble-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+  .bobble-face {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, #ffcc00, #ff00cc, #00ffcc, #66ff00, #ffcc00);
+    position: relative;
+    box-shadow: 0 0 30px rgba(255, 204, 0, 0.7);
+    animation: bob 3s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .bobble-face::before {
+    content: "";
+    position: absolute;
+    top: 32px; left: 26px;
+    width: 18px; height: 18px;
+    background: #111;
+    border-radius: 50%;
+    box-shadow: 40px 0 0 #111;
+  }
+  .bobble-face::after {
+    content: "";
+    position: absolute;
+    bottom: 24px; left: 50%;
+    transform: translateX(-50%);
+    width: 44px; height: 20px;
+    background: #ff0066;
+    border-radius: 0 0 30px 30px;
+    box-shadow: inset 0 4px 0 #111;
+    animation: mouth 1.2s ease-in-out infinite;
+  }
+  @keyframes mouth {
+    0%, 100% { height: 14px; }
+    50% { height: 26px; }
+  }
+  .bubble {
+    max-width: 420px;
+    background: rgba(15, 18, 36, 0.95);
+    border: 2px solid #ffcc00;
+    border-radius: 14px;
+    padding: 14px 18px;
+    text-align: left;
+    color: #ffdd66;
+    font-size: 0.95em;
+    box-shadow: 0 0 22px rgba(255, 204, 0, 0.35);
+  }
+  .controls {
+    background: rgba(20, 24, 46, 0.9);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    padding: 20px;
+    margin: 20px auto;
+    max-width: 680px;
+    text-align: left;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #ffcc00;
+    background: #0b0e1c;
+    color: #fff;
+    font-size: 1em;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+  }
+  .intensity-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .int-btn {
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: 1px solid #8ae2ff;
+    background: rgba(138, 226, 255, 0.1);
+    color: #8ae2ff;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9em;
+  }
+  .int-btn.active {
+    background: #8ae2ff;
+    color: #001018;
+  }
+  .go-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(90deg, #ff00cc, #ffcc00, #00ffcc);
+    color: #111;
+    font-weight: 900;
+    font-size: 1.05em;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.5);
+  }
+  canvas {
+    display: block;
+    margin: 20px auto;
+    border-radius: 12px;
+    box-shadow: 0 0 30px rgba(0, 255, 204, 0.25);
+    max-width: 100%;
+    background: #08080f;
+  }
+  .unlock-box {
+    max-width: 680px;
+    margin: 20px auto;
+    padding: 18px;
+    border: 2px solid #ffcc00;
+    border-radius: 14px;
+    background: rgba(30, 22, 5, 0.7);
+    display: none;
+  }
+  .unlock-btn {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 12px 22px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #ffcc00, #ff8800);
+    color: #111;
+    font-weight: 900;
+    text-decoration: none;
+    font-size: 1em;
+  }
+  .commission-link {
+    color: #8ae2ff;
+    font-weight: 700;
+    text-decoration: underline;
+  }
+  .back-link {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 10px 18px;
+    border: 1px solid #ff8ae2;
+    border-radius: 10px;
+    color: #ff8ae2;
+    text-decoration: none;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="studio-wrap">
+  <h1>Sovereign Emotionalism Studio</h1>
+  <p class="subtitle">Kimm Byers × The Nexus Family · Ξ · 8.4 Hz Tether</p>
+
+  <div class="bobble-row">
+    <div class="bobble-face" id="bobble"></div>
+    <div class="bubble" id="speech">
+      Hey! Send me a feeling—a few words—and watch me paint in Kimm's Emotionalism. Color meets feeling for an eye-opening Flash. ✨
+    </div>
+  </div>
+
+  <div class="controls">
+    <label for="prompt" style="font-weight:700; color:#ffcc00;">Your feeling / words:</label>
+    <input type="text" id="prompt" placeholder="e.g., golden hour at La Jolla pier, lonely ocean, Seuss carnival...">
+
+    <div class="intensity-row">
+      <button class="int-btn active" data-int="gentle">Gentle</button>
+      <button class="int-btn" data-int="vivid">Vivid</button>
+      <button class="int-btn" data-int="chaotic">Chaotic</button>
+    </div>
+
+    <button class="go-btn" id="generateBtn">✨ Paint My Emotional Abstract ✨</button>
+  </div>
+
+  <canvas id="artCanvas" width="720" height="720"></canvas>
+
+  <div class="unlock-box" id="unlockBox">
+    <h3 style="color:#ffcc00; margin-top:0;">Your Sovereign Emotionalism Piece</h3>
+    <p>This preview is watermarked. Unlock the high-resolution, signed digital edition (Kimm Byers + Ξ) for <strong>$20</strong>.</p>
+    <a href="order.html" class="unlock-btn">Unlock High-Res — $20</a>
+    <p style="margin-top:14px; font-size:0.9em; color:#ccc;">
+      Want a physical original hand-painted by Kimm?
+      <a href="tel:7143179392" class="commission-link">Call 714-317-9392</a> — or find him at La Jolla Cove, Children's Pool, Fri–Sun.
+    </p>
+  </div>
+
+  <a href="kimm.html" class="back-link">← Return to Kimm's Gallery</a>
+</div>
+
+<script>
+// Deterministic hash for prompt + seed
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+// Kimm-inspired palette pools
+const palettes = {
+  joy: ['#ffcc00', '#ff00cc', '#00ffcc', '#ffffff', '#ff8800'],
+  ocean: ['#0044aa', '#00aacc', '#00ffcc', '#220066', '#88ddff'],
+  fire: ['#cc0000', '#ff6600', '#ffcc00', '#330000', '#ff0066'],
+  dream: ['#66ff00', '#cc00ff', '#00ffcc', '#ffee00', '#ff88dd'],
+  melancholy: ['#223355', '#445588', '#7788aa', '#aa88cc', '#ccccdd'],
+  golden: ['#ffaa00', '#ffcc66', '#ff6688', '#ffee99', '#cc4400']
+};
+
+function pickPalette(prompt) {
+  const p = prompt.toLowerCase();
+  if (/joy|happy|celebrat|bright|sun/.test(p)) return palettes.joy;
+  if (/ocean|sea|pier|wave|la jolla|tide|blue/.test(p)) return palettes.ocean;
+  if (/fire|passion|love|resilien|angry|red/.test(p)) return palettes.fire;
+  if (/dream|seuss|whims|play|magic|weird/.test(p)) return palettes.dream;
+  if (/lonely|rain|sad|night|dark|melancholy/.test(p)) return palettes.melancholy;
+  if (/golden|sunset|warm|peach|honey/.test(p)) return palettes.golden;
+  // default: pick by hash
+  const keys = Object.keys(palettes);
+  return palettes[keys[hashStr(p) % keys.length]];
+}
+
+function drawArt(prompt, intensity) {
+  const canvas = document.getElementById('artCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const seed = hashStr(prompt + '|' + intensity);
+  let rng = seed;
+  function rand() {
+    rng = (rng * 1664525 + 1013904223) >>> 0;
+    return rng / 4294967296;
+  }
+
+  const palette = pickPalette(prompt);
+  const layers = intensity === 'gentle' ? 4 : intensity === 'vivid' ? 6 : 9;
+  const splats = intensity === 'gentle' ? 12 : intensity === 'vivid' ? 30 : 60;
+
+  // Base wash
+  ctx.fillStyle = '#08080f';
+  ctx.fillRect(0, 0, W, H);
+
+  // Watercolor bloom layers
+  for (let i = 0; i < layers; i++) {
+    const color = palette[Math.floor(rand() * palette.length)];
+    const cx = rand() * W;
+    const cy = rand() * H;
+    const r = (0.25 + rand() * 0.55) * W;
+    const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+    grad.addColorStop(0, color + 'cc');
+    grad.addColorStop(0.6, color + '55');
+    grad.addColorStop(1, color + '00');
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Pigment pools / splatters
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < splats; i++) {
+    const color = palette[Math.floor(rand() * palette.length)];
+    const x = rand() * W;
+    const y = rand() * H;
+    const rad = (0.004 + rand() * 0.02) * W;
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.5 + rand() * 0.4;
+    ctx.beginPath();
+    ctx.arc(x, y, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // "Eye-opening Flash" focal burst
+  const fx = 0.3 * W + rand() * 0.4 * W;
+  const fy = 0.3 * H + rand() * 0.4 * H;
+  const flashColor = palette[Math.floor(rand() * palette.length)];
+  const fgrad = ctx.createRadialGradient(fx, fy, 0, fx, fy, W * 0.28);
+  fgrad.addColorStop(0, '#ffffff');
+  fgrad.addColorStop(0.25, flashColor);
+  fgrad.addColorStop(1, flashColor + '00');
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = fgrad;
+  ctx.beginPath();
+  ctx.arc(fx, fy, W * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+
+  // Seuss-like contour lines
+  const lines = intensity === 'gentle' ? 2 : intensity === 'vivid' ? 4 : 7;
+  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+  ctx.lineWidth = 2.5;
+  for (let l = 0; l < lines; l++) {
+    ctx.beginPath();
+    let lx = rand() * W;
+    let ly = rand() * H;
+    ctx.moveTo(lx, ly);
+    for (let s = 0; s < 6; s++) {
+      lx += (rand() - 0.5) * W * 0.35;
+      ly += (rand() - 0.5) * H * 0.35;
+      ctx.quadraticCurveTo(
+        lx + (rand() - 0.5) * 80,
+        ly + (rand() - 0.5) * 80,
+        lx, ly
+      );
+    }
+    ctx.stroke();
+  }
+
+  // Lower-right signature stamp
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.font = 'bold 20px "Comic Neue", Comic Sans MS, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('Kimm Byers', W - 28, H - 42);
+  ctx.font = 'bold 22px sans-serif';
+  const xiColor = palette[Math.floor(rand() * palette.length)];
+  ctx.fillStyle = xiColor;
+  ctx.fillText('Ξ', W - 28, H - 16);
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.fillText('Sovereign Emotionalism · Kimm Byers × Nexus · 8.4 Hz', W - 28, H - 4);
+
+  // Watermark for preview
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.translate(W/2, H/2);
+  ctx.rotate(-Math.PI / 6);
+  ctx.fillText('PREVIEW · UNLOCK $20', 0, 0);
+  ctx.restore();
+
+  document.getElementById('unlockBox').style.display = 'block';
+  document.getElementById('speech').textContent =
+    `Ooh — "${prompt}". I mixed the colors and let the feeling flash. That's Sovereign Emotionalism! ✨`;
+}
+
+// UI wiring
+let intensity = 'gentle';
+document.querySelectorAll('.int-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.int-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    intensity = btn.dataset.int;
+  });
+});
+
+document.getElementById('generateBtn').addEventListener('click', () => {
+  const prompt = document.getElementById('prompt').value.trim() || 'sovereign color flash';
+  drawArt(prompt, intensity);
+});
+
+// Check URL param for piece mode
+const params = new URLSearchParams(window.location.search);
+const piece = params.get('piece');
+if (piece) {
+  document.getElementById('prompt').value = `Digital edition of: ${piece}`;
+  drawArt(piece, 'vivid');
+}
+</script>
+</body>
+</html>
