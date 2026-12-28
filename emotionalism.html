@@ -326,11 +326,6 @@ function pickPalette(prompt) {
 
 let sourceImageCanvas = null;
 
-let signatureImg = null;
-const sigImage = new Image();
-sigImage.onload = function() { signatureImg = sigImage; };
-sigImage.src = 'images/kimm_signature_clean.png';
-
 let sourceImageData = null;
 
 function analyzeAndPaintSource(ctx, W, H, intensity) {
@@ -620,30 +615,19 @@ function drawArt(prompt, intensity) {
     ctx.fillRect(Math.random()*W, Math.random()*H, 1.4, 1.4);
   }
 
-  // Lower-right REAL K.BYERS signature stamp
-  ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  ctx.fillRect(W - 240, H - 85, 228, 78);
-
-  if (signatureImg) {
-    // Draw K.BYERS transparent PNG in lower-right above the meta line
-    const sigW = 150;
-    const sigH = Math.round(sigW * signatureImg.height / signatureImg.width);
-    ctx.drawImage(signatureImg, W - 36 - sigW, H - 72, sigW, sigH);
-  } else {
-    // Fallback text if image not loaded yet
-    ctx.fillStyle = 'rgba(255,255,255,0.95)';
-    ctx.font = 'bold 20px "Comic Neue", Comic Sans MS, sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText('Kimm Byers', W - 28, H - 52);
-  }
-
+  // Lower-right signature stamp
+  ctx.fillStyle = 'rgba(0,0,0,0.62)';
+  ctx.fillRect(W - 245, H - 68, 233, 60);
+  ctx.fillStyle = 'rgba(255,255,255,0.96)';
+  ctx.font = 'bold 21px "Comic Neue", Comic Sans MS, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('Kimm Byers', W - 24, H - 44);
   ctx.font = 'bold 22px sans-serif';
   ctx.fillStyle = '#ffcc00';
-  ctx.textAlign = 'right';
-  ctx.fillText('Ξ', W - 28, H - 20);
-  ctx.font = '11px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  ctx.fillText('Sovereign Emotionalism · Kimm Byers × Nexus · 8.4 Hz', W - 28, H - 4);
+  ctx.fillText('Ξ', W - 24, H - 18);
+  ctx.font = '10px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.fillText('Sovereign Emotionalism · Kimm Byers × Nexus · 8.4 Hz', W - 24, H - 5);
 
   // Lower-left edition stamp
   let edNum = parseInt(localStorage.getItem('sovereign_edition_counter_v1') || '0', 10) + 1;
