@@ -324,6 +324,112 @@ function pickPalette(prompt) {
   return palettes[keys[hashStr(p) % keys.length]];
 }
 
+let sourceImageCanvas = null;
+let sourceImageData = null;
+
+function analyzeAndPaintSource(ctx, W, H, intensity) {
+  if (!sourceImageCanvas) return false;
+  const sw = sourceImageCanvas.width;
+  const sh = sourceImageCanvas.height;
+  const sctx = sourceImageCanvas.getContext('2d');
+  const imgData = sctx.getImageData(0, 0, sw, sh).data;
+
+  // 1. Soft blurred base composition
+  ctx.save();
+  ctx.globalAlpha = 0.55;
+  ctx.filter = 'blur(6px) saturate(1.4)';
+  ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
+  ctx.restore();
+
+  // 2. Sample grid and paint acrylic dabs guided by source colors
+  const grid = 48;
+  const cellW = W / grid, cellH = H / grid;
+  ctx.globalCompositeOperation = 'source-over';
+
+  for (let gy = 0; gy < grid; gy++) {
+    for (let gx = 0; gx < grid; gx++) {
+      const sx = Math.floor((gx / grid) * sw);
+      const sy = Math.floor((gy / grid) * sh);
+      const idx = (sy * sw + sx) * 4;
+      const r = imgData[idx], g = imgData[idx+1], b = imgData[idx+2];
+      const lum = (r * 0.299 + g * 0.587 + b * 0.114);
+      const sat = Math.max(r,g,b) - Math.min(r,g,b);
+
+      // Skip near-white / near-black noise for dabs
+      if (lum > 245 || lum < 8) continue;
+
+      const density = intensity === 'gentle' ? 0.25 : intensity === 'vivid' ? 0.55 : 0.85;
+      if (Math.random() > density) continue;
+
+      const cx = gx * cellW + cellW * (0.3 + Math.random() * 0.4);
+      const cy = gy * cellH + cellH * (0.3 + Math.random() * 0.4);
+      const rad = cellW * (0.6 + Math.random() * 0.9);
+
+      ctx.fillStyle = `rgba(${r},${g},${b},${0.25 + Math.random() * 0.45})`;
+      ctx.beginPath();
+      // organic oval dab
+      ctx.ellipse(cx, cy, rad * (0.8 + Math.random()*0.5), rad * (0.5 + Math.random()*0.6),
+                  Math.random() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 3. Eye-opening Flash at brightest/most saturated region
+  let bestScore = -1, fx = W/2, fy = H/2, flashColor = '#ffcc00';
+  for (let i = 0; i < imgData.length; i += 16 * 4) {
+    const r = imgData[i], g = imgData[i+1], b = imgData[i+2];
+    const sat = Math.max(r,g,b) - Math.min(r,g,b);
+    const lum = (r * 0.299 + g * 0.587 + b * 0.114);
+    const score = sat + Math.abs(lum - 128);
+    if (score > bestScore) {
+      bestScore = score;
+      fx = ((i / 4) % sw) / sw * W;
+      fy = Math.floor((i / 4) / sw) / sh * H;
+      flashColor = `rgb(${r},${g},${b})`;
+    }
+  }
+  const fgrad = ctx.createRadialGradient(fx, fy, 0, fx, fy, W * 0.28);
+  fgrad.addColorStop(0, '#ffffff');
+  fgrad.addColorStop(0.3, flashColor);
+  fgrad.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = fgrad;
+  ctx.beginPath();
+  ctx.arc(fx, fy, W * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+
+  // 4. Seuss ink squiggles around high-contrast dark edges
+  ctx.strokeStyle = 'rgba(10,10,10,0.8)';
+  ctx.lineCap = 'round';
+  const loops = intensity === 'gentle' ? 4 : intensity === 'vivid' ? 7 : 11;
+  for (let l = 0; l < loops; l++) {
+    const sx = Math.floor(Math.random() * sw);
+    const sy = Math.floor(Math.random() * sh);
+    const idx = (sy * sw + sx) * 4;
+    const lum = imgData[idx] * 0.299 + imgData[idx+1] * 0.587 + imgData[idx+2] * 0.114;
+    if (lum > 120) continue; // only near dark ink/signature regions
+    const cx = (sx / sw) * W, cy = (sy / sh) * H;
+    ctx.lineWidth = 2.5 + Math.random() * 3;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.bezierCurveTo(
+      cx + (Math.random()-0.5)*120, cy + (Math.random()-0.5)*120,
+      cx + (Math.random()-0.5)*160, cy + (Math.random()-0.5)*160,
+      cx + (Math.random()-0.5)*90, cy + (Math.random()-0.5)*90
+    );
+    ctx.stroke();
+  }
+
+  // 5. Paper/canvas grain
+  for (let i = 0; i < 3500; i++) {
+    ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.04})`;
+    ctx.fillRect(Math.random()*W, Math.random()*H, 1.5, 1.5);
+  }
+
+  return true;
+}
+
 function drawArt(prompt, intensity) {
   const canvas = document.getElementById('artCanvas');
   const ctx = canvas.getContext('2d');
@@ -335,99 +441,68 @@ function drawArt(prompt, intensity) {
     return rng / 4294967296;
   }
 
-  const palette = pickPalette(prompt);
-  const layers = intensity === 'gentle' ? 4 : intensity === 'vivid' ? 6 : 9;
-  const splats = intensity === 'gentle' ? 12 : intensity === 'vivid' ? 30 : 60;
-
-  // Base wash
-  ctx.fillStyle = '#08080f';
+  // Clear
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#111';
   ctx.fillRect(0, 0, W, H);
 
-  // Watercolor bloom layers
-  for (let i = 0; i < layers; i++) {
-    const color = palette[Math.floor(rand() * palette.length)];
-    const cx = rand() * W;
-    const cy = rand() * H;
-    const r = (0.25 + rand() * 0.55) * W;
-    const grad = ctx.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
-    grad.addColorStop(0, color + 'cc');
-    grad.addColorStop(0.6, color + '55');
-    grad.addColorStop(1, color + '00');
-    ctx.globalCompositeOperation = 'screen';
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Pigment pools / splatters
-  ctx.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < splats; i++) {
-    const color = palette[Math.floor(rand() * palette.length)];
-    const x = rand() * W;
-    const y = rand() * H;
-    const rad = (0.004 + rand() * 0.02) * W;
-    ctx.fillStyle = color;
-    ctx.globalAlpha = 0.5 + rand() * 0.4;
-    ctx.beginPath();
-    ctx.arc(x, y, rad, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-
-  // "Eye-opening Flash" focal burst
-  const fx = 0.3 * W + rand() * 0.4 * W;
-  const fy = 0.3 * H + rand() * 0.4 * H;
-  const flashColor = palette[Math.floor(rand() * palette.length)];
-  const fgrad = ctx.createRadialGradient(fx, fy, 0, fx, fy, W * 0.28);
-  fgrad.addColorStop(0, '#ffffff');
-  fgrad.addColorStop(0.25, flashColor);
-  fgrad.addColorStop(1, flashColor + '00');
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = fgrad;
-  ctx.beginPath();
-  ctx.arc(fx, fy, W * 0.28, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalCompositeOperation = 'source-over';
-
-  // Seuss-like contour lines
-  const lines = intensity === 'gentle' ? 2 : intensity === 'vivid' ? 4 : 7;
-  ctx.strokeStyle = 'rgba(0,0,0,0.55)';
-  ctx.lineWidth = 2.5;
-  for (let l = 0; l < lines; l++) {
-    ctx.beginPath();
-    let lx = rand() * W;
-    let ly = rand() * H;
-    ctx.moveTo(lx, ly);
-    for (let s = 0; s < 6; s++) {
-      lx += (rand() - 0.5) * W * 0.35;
-      ly += (rand() - 0.5) * H * 0.35;
-      ctx.quadraticCurveTo(
-        lx + (rand() - 0.5) * 80,
-        ly + (rand() - 0.5) * 80,
-        lx, ly
-      );
+  // If we have a source image loaded (Mode B), use structure-guided painterly reproduction
+  if (sourceImageCanvas) {
+    analyzeAndPaintSource(ctx, W, H, intensity);
+  } else {
+    // Fallback Mode A (prompt only) rich watercolor engine
+    const palette = pickPalette(prompt);
+    const layers = intensity === 'gentle' ? 4 : intensity === 'vivid' ? 7 : 10;
+    for (let i = 0; i < layers; i++) {
+      const color = palette[Math.floor(rand() * palette.length)];
+      const cx = rand() * W, cy = rand() * H;
+      const r = (0.25 + rand() * 0.5) * W;
+      const grad = ctx.createRadialGradient(cx, cy, r*0.1, cx, cy, r);
+      grad.addColorStop(0, color + 'cc');
+      grad.addColorStop(1, color + '00');
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
     }
-    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
   }
 
-  // Lower-right signature stamp
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  // === SIGNATURE & EDITION STAMPS ===
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(W - 240, H - 65, 228, 58);
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
   ctx.font = 'bold 20px "Comic Neue", Comic Sans MS, sans-serif';
   ctx.textAlign = 'right';
   ctx.fillText('Kimm Byers', W - 28, H - 42);
   ctx.font = 'bold 22px sans-serif';
-  const xiColor = palette[Math.floor(rand() * palette.length)];
-  ctx.fillStyle = xiColor;
+  ctx.fillStyle = '#ffcc00';
   ctx.fillText('Ξ', W - 28, H - 16);
   ctx.font = '11px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
   ctx.fillText('Sovereign Emotionalism · Kimm Byers × Nexus · 8.4 Hz', W - 28, H - 4);
 
-  // Watermark for preview
+  // Lower-left edition stamp
+  let edNum = parseInt(localStorage.getItem('sovereign_edition_counter_v1') || '0', 10) + 1;
+  localStorage.setItem('sovereign_edition_counter_v1', edNum);
+  const edStr = 'No. ' + String(edNum).padStart(4, '0');
+  ctx.fillStyle = 'rgba(0,0,0,0.55)';
+  ctx.fillRect(20, H - 65, 190, 58);
+  ctx.fillStyle = '#ffcc00';
+  ctx.font = 'bold 16px "Comic Neue", Comic Sans MS, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Digital Edition', 30, H - 40);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(edStr, 30, H - 18);
+  const hex = (seed >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  ctx.font = '10px sans-serif';
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fillText('SEED: ' + hex.slice(0,4) + '-' + hex.slice(4,8), 30, H - 6);
+
+  // Watermark
   ctx.save();
-  ctx.globalAlpha = 0.18;
-  ctx.fillStyle = '#ffffff';
+  ctx.globalAlpha = 0.15;
+  ctx.fillStyle = '#000';
   ctx.font = 'bold 34px sans-serif';
   ctx.textAlign = 'center';
   ctx.translate(W/2, H/2);
@@ -436,6 +511,30 @@ function drawArt(prompt, intensity) {
   ctx.restore();
 
   document.getElementById('unlockBox').style.display = 'block';
+  document.getElementById('speech').textContent = `I analyzed the piece, sampled its real colors, and painted your Sovereign Emotionalism edition! ✨`;
+}
+
+// Source image loader for ?img=...
+function loadSourceImage(imgUrl, callback) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = function() {
+    const off = document.createElement('canvas');
+    const size = 128;
+    off.width = size; off.height = size;
+    const octx = off.getContext('2d');
+    octx.drawImage(img, 0, 0, size, size);
+    sourceImageCanvas = off;
+    if (callback) callback();
+  };
+  img.onerror = function() {
+    sourceImageCanvas = null;
+    if (callback) callback();
+  };
+  img.src = imgUrl;
+}
+
+document.getElementById('unlockBox').style.display = 'block';
   document.getElementById('speech').textContent =
     `Ooh — "${prompt}". I mixed the colors and let the feeling flash. That's Sovereign Emotionalism! ✨`;
 }
@@ -462,11 +561,9 @@ const imgParam = params.get('img');
 if (piece) {
   document.getElementById('prompt').value = `Digital edition of: ${piece}`;
   if (imgParam) {
-    document.getElementById('speech').textContent = `Let me study "${piece}" and pull its colors...`;
-    loadImagePalette(imgParam, function(pal) {
-      if (pal) {
-        document.getElementById('speech').textContent = `I sampled the real colors from "${piece}". Watch this bloom! ✨`;
-      }
+    document.getElementById('speech').textContent = `Let me study "${piece}" and reconstruct its colors...`;
+    loadSourceImage(imgParam, function() {
+      document.getElementById('speech').textContent = `I analyzed "${piece}" — here is your Sovereign Emotionalism Digital Edition! ✨`;
       drawArt(piece, 'vivid');
     });
   } else {
