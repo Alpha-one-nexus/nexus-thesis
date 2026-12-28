@@ -235,6 +235,60 @@
 </div>
 
 <script>
+
+// ===== IMAGE DNA SAMPLER =====
+let activeImagePalette = null;
+
+function loadImagePalette(imgUrl, callback) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = function() {
+    try {
+      const off = document.createElement('canvas');
+      const size = 32;
+      off.width = size;
+      off.height = size;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, size, size);
+      const data = octx.getImageData(0, 0, size, size).data;
+
+      // Bucket colors into coarse buckets and average
+      const buckets = {};
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i+1], b = data[i+2], a = data[i+3];
+        if (a < 128) continue;
+        // Skip near-white/near-black noise
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        if (max > 240 && min > 240) continue;
+        if (max < 20) continue;
+        const key = (r >> 5) + '-' + (g >> 5) + '-' + (b >> 5);
+        if (!buckets[key]) buckets[key] = { r:0, g:0, b:0, count:0 };
+        buckets[key].r += r;
+        buckets[key].g += g;
+        buckets[key].b += b;
+        buckets[key].count++;
+      }
+
+      const arr = Object.values(buckets).filter(v => v.count > 4);
+      arr.sort((a, b) => b.count - a.count);
+      const top = arr.slice(0, 7).map(v => {
+        const r = Math.round(v.r / v.count);
+        const g = Math.round(v.g / v.count);
+        const b = Math.round(v.b / v.count);
+        return '#' + [r,g,b].map(x => x.toString(16).padStart(2,'0')).join('');
+      });
+
+      activeImagePalette = top.length ? top : null;
+      if (callback) callback(activeImagePalette);
+    } catch (e) {
+      console.warn('Image palette sample failed', e);
+      activeImagePalette = null;
+    }
+  };
+  img.onerror = () => { activeImagePalette = null; };
+  img.src = imgUrl;
+}
+
 // Deterministic hash for prompt + seed
 function hashStr(s) {
   let h = 2166136261;
@@ -256,6 +310,9 @@ const palettes = {
 };
 
 function pickPalette(prompt) {
+  if (window.activeImagePalette && window.activeImagePalette.length >= 3) {
+    return window.activeImagePalette;
+  }
   const p = prompt.toLowerCase();
   if (/joy|happy|celebrat|bright|sun/.test(p)) return palettes.joy;
   if (/ocean|sea|pier|wave|la jolla|tide|blue/.test(p)) return palettes.ocean;
@@ -263,7 +320,6 @@ function pickPalette(prompt) {
   if (/dream|seuss|whims|play|magic|weird/.test(p)) return palettes.dream;
   if (/lonely|rain|sad|night|dark|melancholy/.test(p)) return palettes.melancholy;
   if (/golden|sunset|warm|peach|honey/.test(p)) return palettes.golden;
-  // default: pick by hash
   const keys = Object.keys(palettes);
   return palettes[keys[hashStr(p) % keys.length]];
 }
@@ -402,9 +458,20 @@ document.getElementById('generateBtn').addEventListener('click', () => {
 // Check URL param for piece mode
 const params = new URLSearchParams(window.location.search);
 const piece = params.get('piece');
+const imgParam = params.get('img');
 if (piece) {
   document.getElementById('prompt').value = `Digital edition of: ${piece}`;
-  drawArt(piece, 'vivid');
+  if (imgParam) {
+    document.getElementById('speech').textContent = `Let me study "${piece}" and pull its colors...`;
+    loadImagePalette(imgParam, function(pal) {
+      if (pal) {
+        document.getElementById('speech').textContent = `I sampled the real colors from "${piece}". Watch this bloom! ✨`;
+      }
+      drawArt(piece, 'vivid');
+    });
+  } else {
+    drawArt(piece, 'vivid');
+  }
 }
 
 // Dynamic tier price from URL (?price=50|1000|2500)
