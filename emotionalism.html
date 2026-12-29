@@ -470,90 +470,169 @@ function drawArt(prompt, intensity) {
   if (sourceImageCanvas) {
     const sw = sourceImageCanvas.width, sh = sourceImageCanvas.height;
     const sctx = sourceImageCanvas.getContext('2d');
-    const imgData = sctx.getImageData(0, 0, sw, sh).data;
+    const srcData = sctx.getImageData(0, 0, sw, sh).data;
 
-    // Soft base composition — preserves real structure
+    // Precompute luminance, saturation, edges, and local contrast for texture analysis
+    const lumArr = new Float32Array(sw * sh);
+    const satArr = new Float32Array(sw * sh);
+    for (let i = 0; i < sw * sh; i++) {
+      const r = srcData[i*4], g = srcData[i*4+1], b = srcData[i*4+2];
+      lumArr[i] = 0.299*r + 0.587*g + 0.114*b;
+      satArr[i] = Math.max(r,g,b) - Math.min(r,g,b);
+    }
+
+    function getLum(x, y) {
+      x = Math.max(0, Math.min(sw-1, x));
+      y = Math.max(0, Math.min(sh-1, y));
+      return lumArr[y*sw + x];
+    }
+
+    // Sobel gradient (edge strength + direction)
+    function grad(x, y) {
+      const gx = getLum(x+1,y-1) + 2*getLum(x+1,y) + getLum(x+1,y+1)
+               - getLum(x-1,y-1) - 2*getLum(x-1,y) - getLum(x-1,y+1);
+      const gy = getLum(x-1,y+1) + 2*getLum(x,y+1) + getLum(x+1,y+1)
+               - getLum(x-1,y-1) - 2*getLum(x,y-1) - getLum(x+1,y-1);
+      return { mag: Math.hypot(gx, gy), ang: Math.atan2(gy, gx) };
+    }
+
+    // 1. Base layer: draw source image with slight blur/desaturation control
     ctx.save();
-    ctx.globalAlpha = isWatercolor ? 0.55 : 0.68;
-    ctx.filter = isWatercolor ? 'blur(6px) saturate(1.35)' : 'blur(4px) saturate(1.55)';
+    ctx.globalAlpha = isWatercolor ? 0.72 : 0.82;
+    ctx.filter = isWatercolor ? 'blur(3px) saturate(1.15)' : 'blur(1.2px) saturate(1.25)';
     ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
     ctx.restore();
 
-    if (isWatercolor) {
-      // WATERCOLOR PHYSICS: soft wet-on-wet washes, pigment pooling, wet edges
-      const grid = 44;
-      const cellW = W / grid, cellH = H / grid;
-      for (let gy = 0; gy < grid; gy++) {
-        for (let gx = 0; gx < grid; gx++) {
-          const sx = Math.floor((gx / grid) * sw);
-          const sy = Math.floor((gy / grid) * sh);
-          const idx = (sy * sw + sx) * 4;
-          const r = imgData[idx], g = imgData[idx+1], b = imgData[idx+2];
-          const lum = r * 0.299 + g * 0.587 + b * 0.114;
-          if (lum > 245 || lum < 12) continue;
+    // 2. Stroke pass guided by real edges + local color
+    const step = isWatercolor ? 16 : 11;
+    ctx.lineCap = 'round';
+    for (let sy = 0; sy < sh; sy += step) {
+      for (let sx = 0; sx < sw; sx += step) {
+        const idx = sy * sw + sx;
+        const r = srcData[idx*4], g = srcData[idx*4+1], b = srcData[idx*4+2];
+        const lum = lumArr[idx];
+        if (lum > 248 || lum < 6) continue;
 
-          const cx = gx * cellW + cellW * (0.2 + rand() * 0.6);
-          const cy = gy * cellH + cellH * (0.2 + rand() * 0.6);
-          const rad = cellW * (1.1 + rand() * 1.4);
+        const ginfo = grad(sx, sy);
+        const edge = ginfo.mag;
+        const tangent = ginfo.ang + Math.PI / 2; // follow contour direction
 
-          // Soft translucent wash
-          const grad = ctx.createRadialGradient(cx, cy, rad * 0.1, cx, cy, rad);
-          grad.addColorStop(0, `rgba(${r},${g},${b},${0.20 + rand()*0.18})`);
-          grad.addColorStop(0.75, `rgba(${r},${g},${b},${0.10 + rand()*0.12})`);
-          grad.addColorStop(1, `rgba(${r},${g},${b},${0.28 + rand()*0.15})`); // wet edge pooling
+        // Texture strength from local contrast
+        const localContrast = Math.abs(getLum(sx+2,sy) - getLum(sx-2,sy))
+                            + Math.abs(getLum(sx,sy+2) - getLum(sx,sy-2));
+
+        const cx = (sx / sw) * W;
+        const cy = (sy / sh) * H;
+
+        if (isWatercolor) {
+          // Soft watercolor dab
+          const radius = 10 + rand() * 16;
+          const gradR = ctx.createRadialGradient(cx, cy, radius*0.1, cx, cy, radius);
+          gradR.addColorStop(0, `rgba(${r},${g},${b},${0.20 + Math.min(0.25, edge/600)})`);
+          gradR.addColorStop(0.8, `rgba(${r},${g},${b},${0.06 + Math.min(0.12, edge/900)})`);
+          gradR.addColorStop(1, `rgba(${r},${g},${b},${0.22 + Math.min(0.15, edge/500)})`);
           ctx.globalCompositeOperation = 'multiply';
-          ctx.fillStyle = grad;
+          ctx.fillStyle = gradR;
           ctx.beginPath();
-          ctx.ellipse(cx, cy, rad, rad * (0.7 + rand()*0.5), rand()*Math.PI, 0, Math.PI*2);
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
           ctx.fill();
+          ctx.globalCompositeOperation = 'source-over';
+        } else {
+          // Acrylic impasto stroke following tangent direction
+          const len = 10 + edge * 0.08 + rand() * 6;
+          const thick = 3.5 + Math.min(6, localContrast * 0.12) + rand() * 2.5;
+          const dx = Math.cos(tangent) * len;
+          const dy = Math.sin(tangent) * len;
+
+          ctx.strokeStyle = `rgba(${r},${g},${b},${0.42 + Math.min(0.35, localContrast/160)})`;
+          ctx.lineWidth = thick;
+          ctx.beginPath();
+          ctx.moveTo(cx - dx/2, cy - dy/2);
+          ctx.quadraticCurveTo(
+            cx + (rand()-0.5)*6,
+            cy + (rand()-0.5)*6,
+            cx + dx/2, cy + dy/2
+          );
+          ctx.stroke();
+
+          // Subtle impasto highlight ridge
+          ctx.strokeStyle = `rgba(255,255,255,${0.06 + Math.min(0.10, localContrast/500)})`;
+          ctx.lineWidth = Math.max(1, thick * 0.28);
+          ctx.beginPath();
+          ctx.moveTo(cx - dx/2, cy - dy/2 - 1);
+          ctx.lineTo(cx + dx/2, cy + dy/2 - 1);
+          ctx.stroke();
         }
       }
-      ctx.globalCompositeOperation = 'source-over';
+    }
 
-      // Delicate watercolor splatters
-      for (let i = 0; i < 45; i++) {
-        const sx = Math.floor(rand() * sw), sy = Math.floor(rand() * sh);
-        const idx = (sy * sw + sx) * 4;
-        const r = imgData[idx], g = imgData[idx+1], b = imgData[idx+2];
-        ctx.fillStyle = `rgba(${r},${g},${b},${0.25 + rand()*0.35})`;
-        ctx.beginPath();
-        ctx.arc(rand()*W, rand()*H, 1 + rand()*4, 0, Math.PI*2);
-        ctx.fill();
-      }
-    } else {
-      // ACRYLIC PHYSICS: layered directional brushwork + canvas weave + crisp dark ink
-      const grid = 52;
-      const cellW = W / grid, cellH = H / grid;
-      for (let gy = 0; gy < grid; gy++) {
-        for (let gx = 0; gx < grid; gx++) {
-          const sx = Math.floor((gx / grid) * sw);
-          const sy = Math.floor((gy / grid) * sh);
-          const idx = (sy * sw + sx) * 4;
-          const r = imgData[idx], g = imgData[idx+1], b = imgData[idx+2];
-          const lum = r * 0.299 + g * 0.587 + b * 0.114;
-          if (lum > 248 || lum < 8) continue;
-          if (rand() > 0.72) continue;
-
-          const cx = gx * cellW + cellW * (0.25 + rand() * 0.5);
-          const cy = gy * cellH + cellH * (0.25 + rand() * 0.5);
-          const lenX = cellW * (1.0 + rand() * 1.1);
-          const lenY = cellH * (0.35 + rand() * 0.45);
-          const angle = (rand() - 0.5) * 0.7 + (gx % 2 === 0 ? 0.25 : -0.25);
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(angle);
-          ctx.fillStyle = `rgba(${r},${g},${b},${0.35 + rand()*0.35})`;
+    // 3. Edge ink pass: redraw strong dark contours crisply (e.g., K.BYERS box)
+    ctx.lineCap = 'round';
+    for (let sy = 1; sy < sh-1; sy += 2) {
+      for (let sx = 1; sx < sw-1; sx += 2) {
+        const idx = sy * sw + sx;
+        const lum = lumArr[idx];
+        const ginfo = grad(sx, sy);
+        if (ginfo.mag > 110 && lum < 95) {
+          const cx = (sx / sw) * W;
+          const cy = (sy / sh) * H;
+          const tangent = ginfo.ang + Math.PI / 2;
+          const len = 6 + Math.min(10, ginfo.mag * 0.04);
+          ctx.strokeStyle = isWatercolor ? 'rgba(15,15,25,0.55)' : 'rgba(8,8,10,0.72)';
+          ctx.lineWidth = isWatercolor ? 1.6 : 2.4;
           ctx.beginPath();
-          ctx.ellipse(0, 0, lenX, lenY, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          ctx.moveTo(cx - Math.cos(tangent)*len, cy - Math.sin(tangent)*len);
+          ctx.lineTo(cx + Math.cos(tangent)*len, cy + Math.sin(tangent)*len);
+          ctx.stroke();
         }
       }
+    }
 
-      // Canvas weave texture
+    // 4. Eye-opening Flash at brightest/most saturated point
+    let best = -1, fx = W/2, fy = H/2, fcol = '#ffcc00';
+    for (let i = 0; i < sw * sh; i += 12) {
+      const score = satArr[i] + Math.abs(lumArr[i] - 128);
+      if (score > best) {
+        best = score;
+        fx = (i % sw) / sw * W;
+        fy = Math.floor(i / sw) / sh * H;
+        fcol = `rgb(${srcData[i*4]},${srcData[i*4+1]},${srcData[i*4+2]})`;
+      }
+    }
+    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, W * 0.22);
+    fg.addColorStop(0, 'rgba(255,255,255,0.85)');
+    fg.addColorStop(0.35, fcol);
+    fg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.arc(fx, fy, W * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+
+    // 5. Seuss-like whimsical ink curls near strong dark edges
+    ctx.strokeStyle = isWatercolor ? 'rgba(15,15,20,0.75)' : 'rgba(8,8,10,0.88)';
+    const loopCount = isWatercolor ? 4 : 7;
+    for (let l = 0; l < loopCount; l++) {
+      const sx = Math.floor(rand() * sw), sy = Math.floor(rand() * sh);
+      const idx = sy * sw + sx;
+      if (lumArr[idx] > 115) continue;
+      const cx = (sx / sw) * W, cy = (sy / sh) * H;
+      ctx.lineWidth = isWatercolor ? (1.6 + rand()*1.6) : (3.0 + rand()*3.4);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      const cp1x = cx + (rand()-0.5)*110, cp1y = cy + (rand()-0.5)*110;
+      const cp2x = cx + (rand()-0.5)*150, cp2y = cy + (rand()-0.5)*150;
+      const nx = cx + (rand()-0.5)*80, ny = cy + (rand()-0.5)*80;
+      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, nx, ny);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(nx, ny, 6 + rand()*10, 0, Math.PI * 1.5);
+      ctx.stroke();
+    }
+
+    // 6. Canvas weave texture overlay for acrylic
+    if (!isWatercolor) {
       ctx.save();
-      ctx.globalAlpha = 0.055;
+      ctx.globalAlpha = 0.045;
       ctx.strokeStyle = '#000';
       ctx.lineWidth = 0.6;
       for (let y = 0; y < H; y += 4) {
@@ -564,55 +643,8 @@ function drawArt(prompt, intensity) {
       }
       ctx.restore();
     }
-
-    // Eye-opening Flash at brightest/most saturated region
-    let best = -1, fx = W/2, fy = H/2, fcol = '#ffcc00';
-    for (let i = 0; i < imgData.length; i += 16 * 4) {
-      const r = imgData[i], g = imgData[i+1], b = imgData[i+2];
-      const sat = Math.max(r,g,b) - Math.min(r,g,b);
-      const lum = r * 0.299 + g * 0.587 + b * 0.114;
-      const sc = sat + Math.abs(lum - 128);
-      if (sc > best) {
-        best = sc;
-        fx = ((i / 4) % sw) / sw * W;
-        fy = Math.floor((i / 4) / sw) / sh * H;
-        fcol = `rgb(${r},${g},${b})`;
-      }
-    }
-    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, W * 0.24);
-    fg.addColorStop(0, '#ffffff');
-    fg.addColorStop(0.35, fcol);
-    fg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = fg;
-    ctx.beginPath(); ctx.arc(fx, fy, W * 0.24, 0, Math.PI * 2); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-
-    // Seuss-like whimsical ink loops near dark/contrast zones
-    ctx.strokeStyle = isWatercolor ? 'rgba(15,15,20,0.75)' : 'rgba(8,8,10,0.9)';
-    ctx.lineCap = 'round';
-    const loopCount = isWatercolor ? 4 : 7;
-    for (let l = 0; l < loopCount; l++) {
-      const sx = Math.floor(rand() * sw), sy = Math.floor(rand() * sh);
-      const idx = (sy * sw + sx) * 4;
-      const lum = imgData[idx]*0.299 + imgData[idx+1]*0.587 + imgData[idx+2]*0.114;
-      if (lum > 115) continue;
-      const cx = (sx / sw) * W, cy = (sy / sh) * H;
-      ctx.lineWidth = isWatercolor ? (1.6 + rand()*1.6) : (3.2 + rand()*3.8);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      const cp1x = cx + (rand()-0.5)*120, cp1y = cy + (rand()-0.5)*120;
-      const cp2x = cx + (rand()-0.5)*160, cp2y = cy + (rand()-0.5)*160;
-      const nx = cx + (rand()-0.5)*90, ny = cy + (rand()-0.5)*90;
-      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, nx, ny);
-      ctx.stroke();
-      // little Seuss curl at the end
-      ctx.beginPath();
-      ctx.arc(nx, ny, 6 + rand()*12, 0, Math.PI * 1.5);
-      ctx.stroke();
-    }
   } else {
-    // Prompt-only fallback (Mode A)
+    // Mode A fallback (prompt-only)
     const palette = pickPalette(prompt);
     const layers = intensity === 'gentle' ? 4 : intensity === 'vivid' ? 7 : 10;
     for (let i = 0; i < layers; i++) {
@@ -630,8 +662,8 @@ function drawArt(prompt, intensity) {
   }
 
   // Paper grain overlay
-  for (let i = 0; i < 3200; i++) {
-    ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.035})`;
+  for (let i = 0; i < 3000; i++) {
+    ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.03})`;
     ctx.fillRect(Math.random()*W, Math.random()*H, 1.4, 1.4);
   }
 
@@ -680,8 +712,8 @@ function drawArt(prompt, intensity) {
 
   document.getElementById('unlockBox').style.display = 'block';
   document.getElementById('speech').textContent = isWatercolor
-    ? `I studied the watercolor washes of "${prompt}" and painted your Sovereign Emotionalism edition! ✨`
-    : `I analyzed the acrylic brushwork of "${prompt}" and painted your Sovereign Emotionalism edition! ✨`;
+    ? `I analyzed the watercolor washes and texture of "${prompt}" and painted your Sovereign Emotionalism edition! ✨`
+    : `I analyzed the acrylic brushwork, edges, and canvas texture of "${prompt}" and painted your Sovereign Emotionalism edition! ✨`;
 }
 
 // UI wiring
