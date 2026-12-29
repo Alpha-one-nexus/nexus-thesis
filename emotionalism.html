@@ -589,76 +589,102 @@ function drawArt(prompt, intensity) {
     ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
     ctx.restore();
 
-    // 2. Stroke pass guided by real edges + local color
-    const step = isWatercolor ? 26 : 22;
-    ctx.lineCap = 'round';
-    for (let sy = 0; sy < sh; sy += step) {
-      for (let sx = 0; sx < sw; sx += step) {
-        const idx = sy * sw + sx;
-        const r = srcData[idx*4], g = srcData[idx*4+1], b = srcData[idx*4+2];
-        const lum = lumArr[idx];
-        if (lum > 248 || lum < 6) continue;
+    // 2. DIMENSIONAL BRUSHSTROKE ENGINE (3 layered passes from real image analysis)
 
-        const ginfo = grad(sx, sy);
-        const edge = ginfo.mag;
-        const tangent = ginfo.ang + Math.PI / 2; // follow contour direction
+    // Helper: sample average color of a small neighborhood around (sx,sy)
+    function sampleColor(sx, sy, radius) {
+      let rr=0, gg=0, bb=0, count=0;
+      const r0 = Math.max(0, sx - radius), r1 = Math.min(sw - 1, sx + radius);
+      const c0 = Math.max(0, sy - radius), c1 = Math.min(sh - 1, sy + radius);
+      for (let yy = c0; yy <= c1; yy += 2) {
+        for (let xx = r0; xx <= r1; xx += 2) {
+          const idx = (yy * sw + xx) * 4;
+          rr += srcData[idx]; gg += srcData[idx+1]; bb += srcData[idx+2];
+          count++;
+        }
+      }
+      if (!count) return [100,100,100];
+      return [Math.round(rr/count), Math.round(gg/count), Math.round(bb/count)];
+    }
 
-        // Texture strength from local contrast
-        const localContrast = Math.abs(getLum(sx+2,sy) - getLum(sx-2,sy))
-                            + Math.abs(getLum(sx,sy+2) - getLum(sx,sy-2));
-
-        const cx = (sx / sw) * W;
-        const cy = (sy / sh) * H;
-
-        if (isWatercolor) {
-          // Soft watercolor dab
-          const radius = 10 + rand() * 16;
-          const gradR = ctx.createRadialGradient(cx, cy, radius*0.1, cx, cy, radius);
-          gradR.addColorStop(0, `rgba(${r},${g},${b},${0.20 + Math.min(0.25, edge/600)})`);
-          gradR.addColorStop(0.8, `rgba(${r},${g},${b},${0.06 + Math.min(0.12, edge/900)})`);
-          gradR.addColorStop(1, `rgba(${r},${g},${b},${0.22 + Math.min(0.15, edge/500)})`);
-          ctx.globalCompositeOperation = 'multiply';
-          ctx.fillStyle = gradR;
+    // --- LAYER 1: Broad base wash strokes (follow large forms) ---
+    {
+      const step = isWatercolor ? 28 : 24;
+      ctx.lineCap = 'round';
+      for (let sy = 0; sy < sh; sy += step) {
+        for (let sx = 0; sx < sw; sx += step) {
+          const idx = sy * sw + sx;
+          const lum = lumArr[idx];
+          if (lum > 248 || lum < 6) continue;
+          const { mag, ang } = grad(sx, sy);
+          const tangent = ang + Math.PI / 2;
+          const [r,g,b] = sampleColor(sx, sy, 2);
+          const cx = (sx / sw) * W, cy = (sy / sh) * H;
+          const len = (isWatercolor ? 14 : 18) + rand() * 12;
+          const thick = (isWatercolor ? 8 : 10) + rand() * 6;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(tangent + (rand()-0.5)*0.4);
+          ctx.fillStyle = `rgba(${r},${g},${b},${isWatercolor ? 0.14 : 0.22})`;
           ctx.beginPath();
-          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.globalCompositeOperation = 'source-over';
-        } else {
-          // Acrylic impasto stroke following tangent direction
-          const len = 8 + edge * 0.05 + rand() * 4;
-          const thick = 2.2 + Math.min(3.5, localContrast * 0.08) + rand() * 1.5;
-          const dx = Math.cos(tangent) * len;
-          const dy = Math.sin(tangent) * len;
-
-          ctx.strokeStyle = `rgba(${r},${g},${b},${0.24 + Math.min(0.22, localContrast/220)})`;
-          ctx.lineWidth = thick;
-          ctx.beginPath();
-          ctx.moveTo(cx - dx/2, cy - dy/2);
-          ctx.quadraticCurveTo(
-            cx + (rand()-0.5)*6,
-            cy + (rand()-0.5)*6,
-            cx + dx/2, cy + dy/2
-          );
-          ctx.stroke();
-
-          // (highlight ridge removed for clarity)
+          ctx.restore();
         }
       }
     }
 
-    // 3. Soft contour enhancement (no hard sticks)
-    for (let sy = 1; sy < sh-1; sy += 3) {
-      for (let sx = 1; sx < sw-1; sx += 3) {
-        const idx = sy * sw + sx;
-        const lum = lumArr[idx];
-        const ginfo = grad(sx, sy);
-        if (ginfo.mag > 300 && lum < 55) {
-          const cx = (sx / sw) * W;
-          const cy = (sy / sh) * H;
-          ctx.fillStyle = 'rgba(8,8,10,0.32)';
+    // --- LAYER 2: Mid directional brushwork (texture + edge following) ---
+    {
+      const step = isWatercolor ? 16 : 13;
+      ctx.lineCap = 'round';
+      for (let sy = 0; sy < sh; sy += step) {
+        for (let sx = 0; sx < sw; sx += step) {
+          const idx = sy * sw + sx;
+          const lum = lumArr[idx];
+          if (lum > 245 || lum < 8) continue;
+          const { mag, ang } = grad(sx, sy);
+          // Skip strong edges here (details handled by base/ink)
+          if (mag > 180) continue;
+          const tangent = ang + Math.PI / 2;
+          const localContrast =
+            Math.abs(getLum(sx+2,sy) - getLum(sx-2,sy)) +
+            Math.abs(getLum(sx,sy+2) - getLum(sx,sy-2));
+          const [r,g,b] = sampleColor(sx, sy, 1);
+          const cx = (sx / sw) * W, cy = (sy / sh) * H;
+          const len = 8 + Math.min(14, localContrast * 0.12) + rand() * 6;
+          const thick = 2.6 + Math.min(4.5, localContrast * 0.08) + rand() * 1.8;
+          const dx = Math.cos(tangent) * len;
+          const dy = Math.sin(tangent) * len;
+          ctx.strokeStyle = `rgba(${r},${g},${b},${isWatercolor ? 0.20 : 0.32})`;
+          ctx.lineWidth = thick;
           ctx.beginPath();
-          ctx.arc(cx, cy, 1.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(cx - dx/2, cy - dy/2);
+          ctx.quadraticCurveTo(cx + (rand()-0.5)*5, cy + (rand()-0.5)*5, cx + dx/2, cy + dy/2);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // --- LAYER 3: Fine detail & soft dark contour preservation ---
+    {
+      ctx.lineCap = 'round';
+      for (let sy = 1; sy < sh - 1; sy += 2) {
+        for (let sx = 1; sx < sw - 1; sx += 2) {
+          const idx = sy * sw + sx;
+          const lum = lumArr[idx];
+          const { mag, ang } = grad(sx, sy);
+          if (mag > 220 && lum < 75) {
+            const cx = (sx / sw) * W, cy = (sy / sh) * H;
+            const tangent = ang + Math.PI / 2;
+            const len = 5 + Math.min(8, mag * 0.03);
+            ctx.strokeStyle = isWatercolor ? 'rgba(20,20,30,0.42)' : 'rgba(8,8,10,0.58)';
+            ctx.lineWidth = isWatercolor ? 1.1 : 1.4;
+            ctx.beginPath();
+            ctx.moveTo(cx - Math.cos(tangent)*len, cy - Math.sin(tangent)*len);
+            ctx.lineTo(cx + Math.cos(tangent)*len, cy + Math.sin(tangent)*len);
+            ctx.stroke();
+          }
         }
       }
     }
