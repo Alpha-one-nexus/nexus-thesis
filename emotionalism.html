@@ -584,13 +584,13 @@ function drawArt(prompt, intensity) {
 
     // 1. Base layer: draw source image with slight blur/desaturation control
     ctx.save();
-    ctx.globalAlpha = isWatercolor ? 0.72 : 0.82;
-    ctx.filter = isWatercolor ? 'blur(3px) saturate(1.15)' : 'blur(1.2px) saturate(1.25)';
+    ctx.globalAlpha = isWatercolor ? 0.85 : 0.92;
+    ctx.filter = isWatercolor ? 'blur(1.6px) saturate(1.12)' : 'blur(0.6px) saturate(1.15)';
     ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
     ctx.restore();
 
     // 2. Stroke pass guided by real edges + local color
-    const step = isWatercolor ? 16 : 11;
+    const step = isWatercolor ? 20 : 16;
     ctx.lineCap = 'round';
     for (let sy = 0; sy < sh; sy += step) {
       for (let sx = 0; sx < sw; sx += step) {
@@ -641,13 +641,7 @@ function drawArt(prompt, intensity) {
           );
           ctx.stroke();
 
-          // Subtle impasto highlight ridge
-          ctx.strokeStyle = `rgba(255,255,255,${0.06 + Math.min(0.10, localContrast/500)})`;
-          ctx.lineWidth = Math.max(1, thick * 0.28);
-          ctx.beginPath();
-          ctx.moveTo(cx - dx/2, cy - dy/2 - 1);
-          ctx.lineTo(cx + dx/2, cy + dy/2 - 1);
-          ctx.stroke();
+          // (highlight ridge removed for clarity)
         }
       }
     }
@@ -659,13 +653,13 @@ function drawArt(prompt, intensity) {
         const idx = sy * sw + sx;
         const lum = lumArr[idx];
         const ginfo = grad(sx, sy);
-        if (ginfo.mag > 110 && lum < 95) {
+        if (ginfo.mag > 230 && lum < 85) {
           const cx = (sx / sw) * W;
           const cy = (sy / sh) * H;
           const tangent = ginfo.ang + Math.PI / 2;
           const len = 6 + Math.min(10, ginfo.mag * 0.04);
           ctx.strokeStyle = isWatercolor ? 'rgba(15,15,25,0.55)' : 'rgba(8,8,10,0.72)';
-          ctx.lineWidth = isWatercolor ? 1.6 : 2.4;
+          ctx.lineWidth = isWatercolor ? 1.1 : 1.5;
           ctx.beginPath();
           ctx.moveTo(cx - Math.cos(tangent)*len, cy - Math.sin(tangent)*len);
           ctx.lineTo(cx + Math.cos(tangent)*len, cy + Math.sin(tangent)*len);
@@ -696,7 +690,7 @@ function drawArt(prompt, intensity) {
 
     // 5. Seuss-like whimsical ink curls near strong dark edges
     ctx.strokeStyle = isWatercolor ? 'rgba(15,15,20,0.75)' : 'rgba(8,8,10,0.88)';
-    const loopCount = isWatercolor ? 4 : 7;
+    const loopCount = isWatercolor ? 2 : 3;
     for (let l = 0; l < loopCount; l++) {
       const sx = Math.floor(rand() * sw), sy = Math.floor(rand() * sh);
       const idx = sy * sw + sx;
