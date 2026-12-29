@@ -584,13 +584,13 @@ function drawArt(prompt, intensity) {
 
     // 1. Base layer: draw source image with slight blur/desaturation control
     ctx.save();
-    ctx.globalAlpha = isWatercolor ? 0.90 : 0.96;
-    ctx.filter = isWatercolor ? 'blur(1.0px) saturate(1.10)' : 'blur(0.3px) saturate(1.12)';
+    ctx.globalAlpha = isWatercolor ? 0.93 : 0.97;
+    ctx.filter = isWatercolor ? 'blur(0.4px) saturate(1.08)' : 'blur(0px) saturate(1.10)';
     ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
     ctx.restore();
 
     // 2. Stroke pass guided by real edges + local color
-    const step = isWatercolor ? 24 : 20;
+    const step = isWatercolor ? 26 : 22;
     ctx.lineCap = 'round';
     for (let sy = 0; sy < sh; sy += step) {
       for (let sx = 0; sx < sw; sx += step) {
@@ -625,12 +625,12 @@ function drawArt(prompt, intensity) {
           ctx.globalCompositeOperation = 'source-over';
         } else {
           // Acrylic impasto stroke following tangent direction
-          const len = 10 + edge * 0.08 + rand() * 6;
-          const thick = 3.5 + Math.min(6, localContrast * 0.12) + rand() * 2.5;
+          const len = 8 + edge * 0.05 + rand() * 4;
+          const thick = 2.2 + Math.min(3.5, localContrast * 0.08) + rand() * 1.5;
           const dx = Math.cos(tangent) * len;
           const dy = Math.sin(tangent) * len;
 
-          ctx.strokeStyle = `rgba(${r},${g},${b},${0.42 + Math.min(0.35, localContrast/160)})`;
+          ctx.strokeStyle = `rgba(${r},${g},${b},${0.24 + Math.min(0.22, localContrast/220)})`;
           ctx.lineWidth = thick;
           ctx.beginPath();
           ctx.moveTo(cx - dx/2, cy - dy/2);
@@ -652,7 +652,7 @@ function drawArt(prompt, intensity) {
         const idx = sy * sw + sx;
         const lum = lumArr[idx];
         const ginfo = grad(sx, sy);
-        if (ginfo.mag > 260 && lum < 70) {
+        if (ginfo.mag > 300 && lum < 55) {
           const cx = (sx / sw) * W;
           const cy = (sy / sh) * H;
           ctx.fillStyle = 'rgba(8,8,10,0.32)';
