@@ -796,6 +796,13 @@ function drawArt(prompt, intensity) {
   ctx.font = 'bold 18px sans-serif';
   ctx.fillText(edStr, 30, H - 18);
   const hex = (seed >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  // Pass edition metadata to order.html
+  const unlockBtnMeta = document.querySelector('.unlock-btn');
+  if (unlockBtnMeta) {
+    const pTitle = encodeURIComponent(prompt);
+    unlockBtnMeta.href = `order.html?piece=${pTitle}&price=${typeof tierPrice !== 'undefined' ? tierPrice : 50}&edition=${edNum}&seed=${hex.slice(0,4)}-${hex.slice(4,8)}`;
+  }
+
   ctx.font = '10px sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.7)';
   ctx.fillText('SEED: ' + hex.slice(0,4) + '-' + hex.slice(4,8), 30, H - 6);
@@ -810,6 +817,15 @@ function drawArt(prompt, intensity) {
   ctx.rotate(-Math.PI / 6);
   ctx.fillText('PREVIEW · UNLOCK', 0, 0);
   ctx.restore();
+
+    // Reset unlock box wording to standard Digital Edition
+  const unlockBoxReset = document.getElementById('unlockBox');
+  if (unlockBoxReset) {
+    const h3r = unlockBoxReset.querySelector('h3');
+    const pr = unlockBoxReset.querySelector('p');
+    if (h3r) h3r.textContent = 'Your Sovereign Emotionalism Piece';
+    if (pr) pr.textContent = 'This preview is watermarked. Unlock the high-resolution, signed original digital edition (3-layer dimensional brushwork · Kimm Byers + Ξ) for ' + (typeof tierPrice !== 'undefined' ? ('$' + tierPrice.toLocaleString('en-US')) : '$50') + '.';
+  }
 
   document.getElementById('unlockBox').style.display = 'block';
   document.getElementById('speech').textContent = isWatercolor
