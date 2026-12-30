@@ -228,6 +228,7 @@
     <a href="order.html" class="unlock-btn">Unlock High-Res — $50</a>
     <div style="margin-top:10px;">
       <button onclick="exportHighRes()" style="padding:10px 18px; border-radius:10px; border:1px solid #00ffcc; background:rgba(0,255,204,0.12); color:#00ffcc; font-weight:700; cursor:pointer;">⬇️ Download Test 1440px PNG</button>
+      <button onclick="exportDepth16()" style="margin-left:8px; padding:10px 16px; border-radius:10px; border:1px solid #ffcc00; background:rgba(255,204,0,0.12); color:#ffcc00; font-weight:700; cursor:pointer;">🗺️ Download Depth Map</button>
     </div>
     <p style="margin-top:14px; font-size:0.9em; color:#ccc;">
       Want a physical original hand-painted by Kimm?
@@ -1051,6 +1052,33 @@ if (!isNaN(tierPrice)) {
   if (unlockBtn) unlockBtn.textContent = 'Unlock High-Res — ' + formatted;
   const unlockStrong = document.querySelector('.unlock-box strong');
   if (unlockStrong) unlockStrong.textContent = formatted;
+}
+
+function exportDepth16() {
+  const data = window.__nexusLastHeightBuf;
+  if (!data) { alert('Generate a piece first.'); return; }
+  const { buf, w, h } = data;
+  let maxH = 0.0001;
+  for (let i = 0; i < buf.length; i++) if (buf[i] > maxH) maxH = buf[i];
+
+  const off = document.createElement('canvas');
+  off.width = w; off.height = h;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(w, h);
+  for (let i = 0; i < buf.length; i++) {
+    const v = Math.round((buf[i] / maxH) * 255);
+    img.data[i*4] = v;
+    img.data[i*4+1] = v;
+    img.data[i*4+2] = v;
+    img.data[i*4+3] = 255;
+  }
+  octx.putImageData(img, 0, 0);
+
+  const link = document.createElement('a');
+  const piece = new URLSearchParams(window.location.search).get('piece') || 'SovereignEmotionalism';
+  link.download = `Nexus_${piece.replace(/[^a-z0-9]/gi,'_')}_DepthMap.png`;
+  link.href = off.toDataURL('image/png');
+  link.click();
 }
 </script>
 </body>
