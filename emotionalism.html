@@ -566,7 +566,31 @@ function drawArt(prompt, intensity) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.scale(2, 2);
-  const W = canvas.width / 2, H = canvas.height / 2;
+  const FULL_W = canvas.width / 2, FULL_H = canvas.height / 2;
+  // Gallery frame geometry (logical coords)
+  const framePad = 28;
+  const matteH = 74;
+  const W = FULL_W - framePad * 2;
+  const H = FULL_H - framePad * 2 - matteH;
+  const offX = framePad, offY = framePad;
+
+  // Draw outer gallery frame background + matte
+  ctx.fillStyle = '#0b0c10';
+  ctx.fillRect(0, 0, FULL_W, FULL_H);
+  // Subtle outer frame bevel
+  ctx.strokeStyle = 'rgba(255,204,0,0.65)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(8, 8, FULL_W - 16, FULL_H - 16);
+  ctx.strokeStyle = 'rgba(0,255,204,0.35)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(14, 14, FULL_W - 28, FULL_H - 28);
+
+  // Clip artwork area to inner rectangle
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(offX, offY, W, H);
+  ctx.clip();
+  ctx.translate(offX, offY);
   const seed = hashStr(prompt + '|' + intensity);
   let rng = seed;
   function rand() {
@@ -865,19 +889,30 @@ function drawArt(prompt, intensity) {
     ctx.fillRect(Math.random()*W, Math.random()*H, 1.4, 1.4);
   }
 
+  ctx.restore(); // end artwork clip
+
+  // Inner frame stroke around artwork
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(offX, offY, W, H);
+
+  // Bottom matte label bar background
+  const matteY = offY + H + 6;
+  ctx.fillStyle = '#0b0c10';
+  ctx.fillRect(offX, matteY, W, matteH - 6);
+
   // Lower-right signature stamp
-  ctx.fillStyle = 'rgba(0,0,0,0.62)';
-  ctx.fillRect(W - 245, H - 68, 233, 60);
+  // Lower-right signature in bottom matte
   ctx.fillStyle = 'rgba(255,255,255,0.96)';
-  ctx.font = 'bold 21px "Comic Neue", Comic Sans MS, sans-serif';
+  ctx.font = 'bold 20px "Comic Neue", Comic Sans MS, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText('Kimm Byers', W - 24, H - 44);
-  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('Kimm Byers', offX + W - 14, matteY + 30);
+  ctx.font = 'bold 20px sans-serif';
   ctx.fillStyle = '#ffcc00';
-  ctx.fillText('Ξ', W - 24, H - 18);
+  ctx.fillText('Ξ', offX + W - 14, matteY + 54);
   ctx.font = '10px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.78)';
-  ctx.fillText('Sovereign Emotionalism · Kimm Byers × Nexus · 8.4 Hz', W - 24, H - 5);
+  ctx.fillStyle = 'rgba(255,255,255,0.70)';
+  ctx.fillText('Sovereign Emotionalism · 8.4 Hz Tether', offX + W - 44, matteY + 54);
 
   // Lower-left edition stamp
   let edNum = parseInt(localStorage.getItem('sovereign_edition_counter_v1') || '0', 10) + 1;
