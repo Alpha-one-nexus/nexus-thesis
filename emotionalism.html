@@ -226,6 +226,9 @@
     <h3 style="color:#ffcc00; margin-top:0;">Your Sovereign Emotionalism Piece</h3>
     <p>This preview is watermarked. Unlock the high-resolution, signed digital edition (Kimm Byers + Ξ) for <strong>$50</strong>.</p>
     <a href="order.html" class="unlock-btn">Unlock High-Res — $50</a>
+    <div style="margin-top:10px;">
+      <button onclick="exportHighRes()" style="padding:10px 18px; border-radius:10px; border:1px solid #00ffcc; background:rgba(0,255,204,0.12); color:#00ffcc; font-weight:700; cursor:pointer;">⬇️ Download Test 1440px PNG</button>
+    </div>
     <p style="margin-top:14px; font-size:0.9em; color:#ccc;">
       Want a physical original hand-painted by Kimm?
       <a href="tel:7143179392" class="commission-link">Call 714-317-9392</a> — or find him at La Jolla Cove, Children's Pool, Fri–Sun.
@@ -471,6 +474,18 @@ function loadSourceImage(imgUrl, callback) {
   img.src = imgUrl;
 }
 
+
+
+function exportHighRes() {
+  const canvas = document.getElementById('artCanvas');
+  const link = document.createElement('a');
+  const params = new URLSearchParams(window.location.search);
+  const piece = params.get('piece') || 'SovereignEmotionalism';
+  const ed = localStorage.getItem('sovereign_edition_counter_v1') || '0001';
+  link.download = `Nexus_${piece.replace(/[^a-z0-9]/gi,'_')}_Ed${String(ed).padStart(4,'0')}_1440px.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
 
 function drawHoloEdition(prompt) {
   const canvas = document.getElementById('artCanvas');
@@ -939,16 +954,19 @@ function drawArt(prompt, intensity) {
   ctx.fillStyle = 'rgba(255,255,255,0.7)';
   ctx.fillText('SEED: ' + hex.slice(0,4) + '-' + hex.slice(4,8), 30, H - 6);
 
-  // Watermark
-  ctx.save();
-  ctx.globalAlpha = 0.15;
-  ctx.fillStyle = '#000';
-  ctx.font = 'bold 34px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.translate(W/2, H/2);
-  ctx.rotate(-Math.PI / 6);
-  ctx.fillText('PREVIEW · UNLOCK', 0, 0);
-  ctx.restore();
+  // Watermark (skip if unlocked=1)
+  const isUnlocked = new URLSearchParams(window.location.search).get('unlocked') === '1';
+  if (!isUnlocked) {
+    ctx.save();
+    ctx.globalAlpha = 0.15;
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.translate(W/2, H/2);
+    ctx.rotate(-Math.PI / 6);
+    ctx.fillText('PREVIEW · UNLOCK', 0, 0);
+    ctx.restore();
+  }
 
     // Reset unlock box wording to standard Digital Edition
   const unlockBoxReset = document.getElementById('unlockBox');
