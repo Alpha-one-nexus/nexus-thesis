@@ -216,7 +216,7 @@
       <button class="int-btn" data-int="chaotic">Chaotic</button>
     </div>
 
-    <button class="go-btn" id="generateBtn">✨ Paint My Emotional Abstract ✨</button>
+    
     
     <button class="go-btn" id="topoBtn" style="margin-top:10px; background: linear-gradient(90deg, #001a33, #00e5ff, #4dd9ff, #001a33); color:#e6ffff; text-shadow:0 0 10px #00e5ff;">⚡ Render Sovereign Emotionalism</button>
     <div id="topoPaletteRow" style="display:flex; gap:8px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
@@ -1095,10 +1095,7 @@ document.querySelectorAll('.int-btn').forEach(btn => {
   });
 });
 
-document.getElementById('generateBtn').addEventListener('click', () => {
-  const prompt = document.getElementById('prompt').value.trim() || 'sovereign color flash';
-  drawArt(prompt, intensity);
-});
+
 
 
 document.querySelectorAll('.topo-pal-btn').forEach(btn => {
