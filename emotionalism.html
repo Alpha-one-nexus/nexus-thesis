@@ -447,14 +447,19 @@ function loadSourceImage(imgUrl, callback) {
     sourceImageCanvas = off;
 
     // High-res up to 720x720 for crisp base duplication
-    const hi = document.createElement('canvas');
-    const targetW = 720;
-    const aspect = img.height / img.width;
-    hi.width = targetW;
-    hi.height = Math.round(targetW * aspect);
-    const hctx = hi.getContext('2d');
-    hctx.drawImage(img, 0, 0, hi.width, hi.height);
-    sourceHiResCanvas = hi;
+    try {
+      const hi = document.createElement('canvas');
+      const targetW = 720;
+      const aspect = img.height / img.width;
+      hi.width = targetW;
+      hi.height = Math.round(targetW * aspect);
+      const hctx = hi.getContext('2d');
+      hctx.drawImage(img, 0, 0, hi.width, hi.height);
+      sourceHiResCanvas = hi;
+    } catch (e) {
+      console.warn('Hi-res canvas failed, using low-res fallback', e);
+      sourceHiResCanvas = null;
+    }
 
     if (callback) callback();
   };
@@ -956,11 +961,19 @@ if (piece) {
   if (imgParam) {
     document.getElementById('speech').textContent = `Let me study "${piece}" and reconstruct its colors...`;
     loadSourceImage(imgParam, function() {
-      document.getElementById('speech').textContent = `I analyzed "${piece}" — here is your Sovereign Emotionalism Digital Edition! ✨`;
-      drawArt(piece, 'vivid');
+      try {
+        document.getElementById('speech').textContent = `I analyzed "${piece}" — here is your Sovereign Emotionalism Digital Edition! ✨`;
+        drawArt(piece, 'vivid');
+      } catch (err) {
+        document.getElementById('speech').textContent = 'DRAW ERROR: ' + err.message;
+        console.error(err);
+      }
     });
   } else {
-    drawArt(piece, 'vivid');
+    try { drawArt(piece, 'vivid'); } catch (err) {
+      document.getElementById('speech').textContent = 'DRAW ERROR: ' + err.message;
+      console.error(err);
+    }
   }
 }
 
