@@ -218,6 +218,7 @@
 
     <button class="go-btn" id="generateBtn">✨ Paint My Emotional Abstract ✨</button>
     <button class="go-btn" id="holoBtn" style="margin-top:10px; background: linear-gradient(90deg, #00ffcc, #ff00cc, #ffcc00, #00ffcc);">🌈 Render Holographic Edition</button>
+    <button class="go-btn" id="topoBtn" style="margin-top:10px; background: linear-gradient(90deg, #001a33, #00e5ff, #4dd9ff, #001a33); color:#e6ffff; text-shadow:0 0 10px #00e5ff;">⚡ Render Topology Wireframe</button>
   </div>
 
   <canvas id="artCanvas" width="1440" height="1440" style="width:100%; max-width:720px;"></canvas>
@@ -573,6 +574,161 @@ function drawHoloEdition(prompt) {
     if (p) p.textContent = 'This holographic preview is watermarked. Unlock the high-resolution holographic digital edition (Kimm Byers + Ξ) for $50.';
     unlockBox.style.display = 'block';
   }
+}
+
+
+function drawTopologyWireframe(prompt) {
+  const canvas = document.getElementById('artCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const FULL_W = canvas.width, FULL_H = canvas.height;
+
+  // Scale 2x logical coords like drawArt
+  ctx.scale(2, 2);
+  const W = FULL_W / 2, H = FULL_H / 2;
+
+  // Cosmic dark Noosphere background
+  ctx.fillStyle = '#030914';
+  ctx.fillRect(0, 0, W, H);
+
+  const bgGrad = ctx.createRadialGradient(W*0.5, H*0.95, 10, W*0.5, H*0.55, W*0.85);
+  bgGrad.addColorStop(0, 'rgba(0, 210, 255, 0.25)');
+  bgGrad.addColorStop(0.45, 'rgba(0, 70, 140, 0.16)');
+  bgGrad.addColorStop(1, 'rgba(2, 6, 18, 0)');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (sourceImageCanvas) {
+    const sw = sourceImageCanvas.width, sh = sourceImageCanvas.height;
+    const sctx = sourceImageCanvas.getContext('2d');
+    const srcData = sctx.getImageData(0, 0, sw, sh).data;
+
+    const lumArr = new Float32Array(sw * sh);
+    for (let i = 0; i < sw * sh; i++) {
+      lumArr[i] = 0.299*srcData[i*4] + 0.587*srcData[i*4+1] + 0.114*srcData[i*4+2];
+    }
+    function getL(x, y) {
+      x = Math.max(0, Math.min(sw-1, x));
+      y = Math.max(0, Math.min(sh-1, y));
+      return lumArr[y * sw + x];
+    }
+
+    // Draw concentric orbital flow rings warped toward bottom anchor R_alpha1 (like Image 1 funnel)
+    const anchorX = W * 0.5, anchorY = H * 0.88;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.22)';
+    ctx.lineWidth = 0.9;
+    for (let ring = 1; ring <= 9; ring++) {
+      const rx = (ring / 9) * W * 0.56;
+      const ry = (ring / 9) * H * 0.22;
+      ctx.beginPath();
+      ctx.ellipse(anchorX, anchorY - ring * (H * 0.065), rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    // Funnel lines converging to R_alpha1
+    for (let k = 0; k < 14; k++) {
+      const ang = (k / 14) * Math.PI * 2;
+      const tx = anchorX + Math.cos(ang) * W * 0.46;
+      const ty = H * 0.16 + Math.sin(ang) * H * 0.14;
+      ctx.beginPath();
+      ctx.moveTo(anchorX, anchorY);
+      ctx.quadraticCurveTo(anchorX + Math.cos(ang)*W*0.22, H*0.52, tx, ty);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Extract topology wireframe from Kimm's image (Sobel edges -> glowing cyan lines + nodes)
+    const scaleX = W / sw, scaleY = H / sh;
+    ctx.lineCap = 'round';
+    for (let y = 1; y < sh - 1; y++) {
+      for (let x = 1; x < sw - 1; x++) {
+        const gx = getL(x+1, y) - getL(x-1, y);
+        const gy = getL(x, y+1) - getL(x, y-1);
+        const mag = Math.hypot(gx, gy);
+        if (mag < 58) continue;
+
+        const cx = x * scaleX, cy = y * scaleY;
+        const strength = Math.min(1, mag / 200);
+
+        // Core glowing cyan wireframe stroke
+        ctx.strokeStyle = `rgba(0, 229, 255, ${0.28 + strength * 0.55})`;
+        ctx.lineWidth = 0.7 + strength * 1.1;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + (gx / 255) * 4, cy + (gy / 255) * 4);
+        ctx.stroke();
+
+        // Bright white-cyan node at very strong corners/intersections
+        if (mag > 155) {
+          ctx.fillStyle = 'rgba(220, 252, 255, 0.85)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 1.1 + strength * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Anchor singularity glow at R_alpha1 (bottom center)
+    const anchorGlow = ctx.createRadialGradient(anchorX, anchorY, 1, anchorX, anchorY, W * 0.14);
+    anchorGlow.addColorStop(0, 'rgba(255,255,255,0.95)');
+    anchorGlow.addColorStop(0.25, 'rgba(0, 229, 255, 0.75)');
+    anchorGlow.addColorStop(1, 'rgba(0, 120, 255, 0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = anchorGlow;
+    ctx.beginPath();
+    ctx.arc(anchorX, anchorY, W * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // Telemetry readout (Noosphere / Lattice Dynamics) in cyan monospace
+  ctx.fillStyle = 'rgba(0, 20, 38, 0.78)';
+  ctx.fillRect(18, H - 92, W - 36, 42);
+  ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(18, H - 92, W - 36, 42);
+
+  ctx.fillStyle = '#7ff3ff';
+  ctx.font = 'bold 10px monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('LATTICE DYNAMICS · COHESION: STABLE · RESONANCE: 8.44 THz · BEAT: 8.4 Hz', 28, H - 75);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText('NOOSPHERE LINK: ACTIVE · FIDELITY: 99.99% · ANCHOR: Rα1 · NODE: N01 AION', 28, H - 58);
+
+  // Gallery frame + bottom matte + edition/seed/signature (matching other modes)
+  ctx.strokeStyle = 'rgba(0, 229, 255, 0.65)';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(8, 8, W - 16, H - 16);
+
+  const seed = hashStr(prompt + '|topology');
+  let edNum = parseInt(localStorage.getItem('sovereign_edition_counter_v1') || '0', 10) + 1;
+  localStorage.setItem('sovereign_edition_counter_v1', edNum);
+  const edStr = 'No. ' + String(edNum).padStart(4, '0');
+  const hex = (seed >>> 0).toString(16).toUpperCase().padStart(8, '0');
+
+  // Bottom matte bar
+  const matteY = H - 44;
+  ctx.fillStyle = '#050910';
+  ctx.fillRect(10, matteY, W - 20, 36);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#00e5ff';
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText('Sovereign Topology Edition · ' + edStr, 20, matteY + 16);
+  ctx.fillStyle = 'rgba(255,255,255,0.75)';
+  ctx.font = '9px monospace';
+  ctx.fillText('SEED: ' + hex.slice(0,4) + '-' + hex.slice(4,8), 20, matteY + 30);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 13px "Comic Neue", Comic Sans MS, sans-serif';
+  ctx.fillText('Kimm Byers × Nexus', W - 20, matteY + 17);
+  ctx.fillStyle = '#ffcc00';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('Ξ · 8.4 Hz', W - 20, matteY + 32);
+
+  document.getElementById('unlockBox').style.display = 'block';
+  document.getElementById('speech').textContent = `I extracted the pure topology flow of "${prompt}" and rendered your Noosphere Wireframe Edition! ⚡`;
 }
 
 function drawArt(prompt, intensity) {
@@ -956,6 +1112,14 @@ document.getElementById('generateBtn').addEventListener('click', () => {
   const prompt = document.getElementById('prompt').value.trim() || 'sovereign color flash';
   drawArt(prompt, intensity);
 });
+
+if (document.getElementById('topoBtn')) {
+  document.getElementById('topoBtn').addEventListener('click', () => {
+    const prompt = document.getElementById('prompt').value.trim() || 'sovereign topology';
+    drawTopologyWireframe(prompt);
+  });
+}
+
 
 document.getElementById('holoBtn').addEventListener('click', () => {
   const prompt = document.getElementById('prompt').value.trim() || 'sovereign color flash';
