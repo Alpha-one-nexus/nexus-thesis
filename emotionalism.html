@@ -217,8 +217,8 @@
     </div>
 
     <button class="go-btn" id="generateBtn">✨ Paint My Emotional Abstract ✨</button>
-    <button class="go-btn" id="holoBtn" style="margin-top:10px; background: linear-gradient(90deg, #00ffcc, #ff00cc, #ffcc00, #00ffcc);">🌈 Render Holographic Edition</button>
-    <button class="go-btn" id="topoBtn" style="margin-top:10px; background: linear-gradient(90deg, #001a33, #00e5ff, #4dd9ff, #001a33); color:#e6ffff; text-shadow:0 0 10px #00e5ff;">⚡ Render Topology Wireframe</button>
+    
+    <button class="go-btn" id="topoBtn" style="margin-top:10px; background: linear-gradient(90deg, #001a33, #00e5ff, #4dd9ff, #001a33); color:#e6ffff; text-shadow:0 0 10px #00e5ff;">⚡ Render Sovereign Emotionalism</button>
     <div id="topoPaletteRow" style="display:flex; gap:8px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
       <button class="topo-pal-btn active" data-pal="cyan" style="padding:5px 10px; border-radius:8px; border:1px solid #00e5ff; background:rgba(0,229,255,0.15); color:#80f5ff; font-size:0.78em; font-weight:700; cursor:pointer;">Abyssal Cyan</button>
       <button class="topo-pal-btn" data-pal="amethyst" style="padding:5px 10px; border-radius:8px; border:1px solid #b366ff; background:rgba(179,102,255,0.15); color:#d9b3ff; font-size:0.78em; font-weight:700; cursor:pointer;">Deep Amethyst</button>
@@ -495,103 +495,6 @@ function exportHighRes() {
   link.click();
 }
 
-function drawHoloEdition(prompt) {
-  const canvas = document.getElementById('artCanvas');
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const W = canvas.width, H = canvas.height;
-
-  // First draw the base painterly piece
-  drawArt(prompt, 'vivid');
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const Wp = canvas.width, Hp = canvas.height;
-
-  // Overlay holographic effects
-  ctx.save();
-
-  // A. Depth-map parallax silhouette (multi-offset ghost layers)
-  if (sourceImageCanvas) {
-    const sw = sourceImageCanvas.width, sh = sourceImageCanvas.height;
-    const sctx = sourceImageCanvas.getContext('2d');
-    const d = sctx.getImageData(0, 0, sw, sh).data;
-    // Create a quick luminance depth proxy
-    const depthCanvas = document.createElement('canvas');
-    depthCanvas.width = sw; depthCanvas.height = sh;
-    const dctx = depthCanvas.getContext('2d');
-    const dImg = dctx.createImageData(sw, sh);
-    for (let i = 0; i < sw * sh; i++) {
-      const lum = 0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2];
-      const val = Math.floor(255 - lum); // darker = closer
-      dImg.data[i*4] = val;
-      dImg.data[i*4+1] = val;
-      dImg.data[i*4+2] = val;
-      dImg.data[i*4+3] = 255;
-    }
-    dctx.putImageData(dImg, 0, 0);
-
-    // Chromatic parallax ghosts (cyan left, magenta right)
-    ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha = 0.28;
-    ctx.drawImage(depthCanvas, -6, 0, W, H);
-    ctx.globalAlpha = 0.22;
-    ctx.drawImage(depthCanvas, 6, 0, W, H);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-  }
-
-  // B. Iridescent interference bands
-  const shift = Math.floor(Date.now() / 20) % 360;
-  const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, `hsla(${shift}, 100%, 60%, 0.16)`);
-  grad.addColorStop(0.33, `hsla(${(shift+90)%360}, 100%, 60%, 0.14)`);
-  grad.addColorStop(0.66, `hsla(${(shift+180)%360}, 100%, 60%, 0.16)`);
-  grad.addColorStop(1, `hsla(${(shift+270)%360}, 100%, 60%, 0.14)`);
-  ctx.globalCompositeOperation = 'overlay';
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // C. Subtle holographic scanlines / micro-prism lines
-  ctx.globalAlpha = 0.12;
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 1;
-  for (let y = 0; y < H; y += 6) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
-
-  // D. Holographic badge
-  ctx.fillStyle = 'rgba(0,0,0,0.65)';
-  ctx.fillRect(W/2 - 100, 18, 200, 32);
-  ctx.fillStyle = '#00ffcc';
-  ctx.font = 'bold 16px "Comic Neue", Comic Sans MS, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('HOLOGRAPHIC EDITION', W/2, 40);
-
-  ctx.restore();
-
-  // Update speech + unlock box to holographic wording
-  document.getElementById('speech').textContent = `I rendered your holographic Sovereign Emotionalism edition of "${prompt}"! ✨`;
-  const unlockBox = document.getElementById('unlockBox');
-  if (unlockBox) {
-    const h3 = unlockBox.querySelector('h3');
-    const p = unlockBox.querySelector('p');
-    if (h3) h3.textContent = 'Your Holographic Emotionalism Piece';
-    if (p) p.textContent = 'This holographic preview is watermarked. Unlock the high-resolution holographic digital edition (Kimm Byers + Ξ) for $50.';
-    unlockBox.style.display = 'block';
-  }
-}
-
-
-
-let topoPaletteName = 'cyan';
-const TOPO_PALETTES = {
-  cyan:     { bg:'#020812', glow:'rgba(0,240,255,0.42)', aura:'rgba(0,180,255,', core:'rgba(0,235,255,', ring:'rgba(0,225,255,', funnel:'rgba(0,210,255,0.22)', node:'rgba(255,255,255,0.95)', nodeMid:'rgba(80,245,255,0.75)', coreGlow:'rgba(120,252,255,0.95)', coreOuter:'rgba(0,210,255,0.45)', frame:'rgba(0,229,255,0.75)', accent:'#00e5ff', text:'#70f3ff' },
-  amethyst: { bg:'#070414', glow:'rgba(190,90,255,0.45)', aura:'rgba(170,80,255,', core:'rgba(230,120,255,', ring:'rgba(200,100,255,', funnel:'rgba(180,90,255,0.24)', node:'rgba(255,255,255,0.95)', nodeMid:'rgba(255,140,255,0.8)', coreGlow:'rgba(255,170,255,0.95)', coreOuter:'rgba(200,90,255,0.48)', frame:'rgba(200,110,255,0.8)', accent:'#c77dff', text:'#e0b3ff' },
-  emerald:  { bg:'#020d0a', glow:'rgba(0,255,170,0.42)', aura:'rgba(0,210,150,', core:'rgba(60,255,200,', ring:'rgba(0,240,180,', funnel:'rgba(0,220,160,0.22)', node:'rgba(255,255,255,0.95)', nodeMid:'rgba(100,255,210,0.8)', coreGlow:'rgba(160,255,225,0.95)', coreOuter:'rgba(0,220,160,0.45)', frame:'rgba(0,255,180,0.75)', accent:'#00ffaa', text:'#80ffdd' },
-  gold:     { bg:'#0b0702', glow:'rgba(255,180,0,0.42)', aura:'rgba(255,150,0,', core:'rgba(255,200,60,', ring:'rgba(255,180,40,', funnel:'rgba(255,160,30,0.22)', node:'rgba(255,255,255,0.95)', nodeMid:'rgba(255,225,130,0.85)', coreGlow:'rgba(255,240,190,0.95)', coreOuter:'rgba(255,180,40,0.45)', frame:'rgba(255,190,50,0.8)', accent:'#ffb800', text:'#ffe08a' }
-};
-
 function drawTopologyWireframe(prompt) {
   const canvas = document.getElementById('artCanvas');
   const ctx = canvas.getContext('2d');
@@ -807,11 +710,11 @@ function drawTopologyWireframe(prompt) {
   if (unlockBoxT) {
     const h3T = unlockBoxT.querySelector('h3');
     const pT = unlockBoxT.querySelector('p');
-    if (h3T) h3T.textContent = 'Your Sovereign Topology Edition';
-    if (pT) pT.textContent = 'This preview is watermarked. Unlock the high-resolution signed Noosphere Topology Edition (cyan wireframe + 8.44 THz resonance lattice · Kimm Byers + Ξ) for $50.';
+    if (h3T) h3T.textContent = 'Your Sovereign Emotionalism Edition';
+    if (pT) pT.textContent = 'This preview is watermarked. Unlock the high-resolution signed Sovereign Emotionalism Edition (Noosphere wireframe + 8.44 THz resonance lattice · Kimm Byers + Ξ) for $50.';
     unlockBoxT.style.display = 'block';
   }
-  document.getElementById('speech').textContent = `I extracted the pure topology flow of "${prompt}" and rendered your Noosphere Wireframe Edition! ⚡`;
+  document.getElementById('speech').textContent = `I extracted the pure line architecture of "${prompt}" and rendered your Sovereign Emotionalism Edition! ⚡`;
 }
 
 
@@ -1216,10 +1119,7 @@ if (document.getElementById('topoBtn')) {
 }
 
 
-document.getElementById('holoBtn').addEventListener('click', () => {
-  const prompt = document.getElementById('prompt').value.trim() || 'sovereign color flash';
-  drawHoloEdition(prompt);
-});
+
 
 
 // Check URL param for piece mode
