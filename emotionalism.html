@@ -574,7 +574,7 @@ function drawArt(prompt, intensity) {
     return rng / 4294967296;
   }
 
-  const isWatercolor = /watercolor/i.test(prompt);
+  const isWatercolor = /watercolor|r1-special|r2-special/i.test(prompt) || /watercolor/i.test(window.location.search);
 
   ctx.fillStyle = isWatercolor ? '#f7f2e8' : '#111015';
   ctx.fillRect(0, 0, W, H);
@@ -610,9 +610,8 @@ function drawArt(prompt, intensity) {
 
     // 1. HIGH-RES BASE + GUIDED DETAIL PRESERVATION
     ctx.save();
-    ctx.globalAlpha = isWatercolor ? 0.94 : 0.96;
-    ctx.filter = isWatercolor ? 'blur(0.15px) saturate(1.12) contrast(1.06)'
-                              : 'blur(0px) saturate(1.12) contrast(1.05)';
+    ctx.globalAlpha = 1.0;
+    ctx.filter = 'blur(0px) saturate(1.10) contrast(1.05)';
     if (sourceHiResCanvas) {
       const hi = sourceHiResCanvas;
       const scale = Math.max(W / hi.width, H / hi.height);
@@ -638,7 +637,7 @@ function drawArt(prompt, intensity) {
     const hfScale = 2;
     const hfW = Math.floor(W / hfScale), hfH = Math.floor(H / hfScale);
     const heightBuf = new Float32Array(hfW * hfH);
-    const strokeDensity = isWatercolor ? 650 : 850;
+    const strokeDensity = isWatercolor ? 420 : 650;
 
     for (let i = 0; i < strokeDensity; i++) {
       const nx = rand(), ny = rand();
@@ -655,7 +654,7 @@ function drawArt(prompt, intensity) {
       if (isWatercolor) {
         const radius = 10 + rand() * 26;
         const gradR = ctx.createRadialGradient(cx, cy, radius*0.1, cx, cy, radius);
-        gradR.addColorStop(0, `rgba(${r},${g},${b},${0.07 + rand()*0.05})`);
+        gradR.addColorStop(0, `rgba(${r},${g},${b},${0.05 + rand()*0.04})`);
         gradR.addColorStop(0.78, `rgba(${r},${g},${b},${0.03 + rand()*0.03})`);
         gradR.addColorStop(1, `rgba(${r},${g},${b},${0.12 + rand()*0.08})`);
         ctx.globalCompositeOperation = 'multiply';
@@ -673,7 +672,7 @@ function drawArt(prompt, intensity) {
         const thick = 3 + rand() * 6;
         const dx = Math.cos(tangent) * len;
         const dy = Math.sin(tangent) * len;
-        ctx.strokeStyle = `rgba(${r},${g},${b},${0.12 + rand()*0.10})`;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.08 + rand()*0.07})`;
         ctx.lineWidth = thick;
         ctx.lineCap = 'round';
         ctx.beginPath();
