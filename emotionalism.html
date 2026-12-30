@@ -583,20 +583,29 @@ function drawTopologyWireframe(prompt) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const FULL_W = canvas.width, FULL_H = canvas.height;
 
-  // Scale 2x logical coords like drawArt
   ctx.scale(2, 2);
   const W = FULL_W / 2, H = FULL_H / 2;
 
-  // Cosmic dark Noosphere background
-  ctx.fillStyle = '#030914';
+  // Deep cosmic Noosphere background
+  ctx.fillStyle = '#020812';
   ctx.fillRect(0, 0, W, H);
 
-  const bgGrad = ctx.createRadialGradient(W*0.5, H*0.95, 10, W*0.5, H*0.55, W*0.85);
-  bgGrad.addColorStop(0, 'rgba(0, 210, 255, 0.25)');
-  bgGrad.addColorStop(0.45, 'rgba(0, 70, 140, 0.16)');
-  bgGrad.addColorStop(1, 'rgba(2, 6, 18, 0)');
+  // Deep space nebula glow toward bottom anchor
+  const anchorX = W * 0.5, anchorY = H * 0.88;
+  const bgGrad = ctx.createRadialGradient(anchorX, anchorY, 8, anchorX, H * 0.48, W * 0.9);
+  bgGrad.addColorStop(0, 'rgba(0, 240, 255, 0.42)');
+  bgGrad.addColorStop(0.25, 'rgba(0, 140, 220, 0.20)');
+  bgGrad.addColorStop(0.65, 'rgba(0, 50, 110, 0.10)');
+  bgGrad.addColorStop(1, 'rgba(2, 6, 16, 0)');
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
+
+  // Starfield micro-dust
+  for (let i = 0; i < 280; i++) {
+    const sx = Math.random() * W, sy = Math.random() * H * 0.85;
+    ctx.fillStyle = `rgba(160, 240, 255, ${0.12 + Math.random()*0.35})`;
+    ctx.fillRect(sx, sy, 1, 1);
+  }
 
   if (sourceImageCanvas) {
     const sw = sourceImageCanvas.width, sh = sourceImageCanvas.height;
@@ -613,90 +622,141 @@ function drawTopologyWireframe(prompt) {
       return lumArr[y * sw + x];
     }
 
-    // Draw concentric orbital flow rings warped toward bottom anchor R_alpha1 (like Image 1 funnel)
-    const anchorX = W * 0.5, anchorY = H * 0.88;
+    // 1. NOOSPHERE FUNNEL & ORBITAL RINGS (3D perspective funnel into R_alpha1)
     ctx.save();
-    ctx.strokeStyle = 'rgba(0, 229, 255, 0.22)';
-    ctx.lineWidth = 0.9;
-    for (let ring = 1; ring <= 9; ring++) {
-      const rx = (ring / 9) * W * 0.56;
-      const ry = (ring / 9) * H * 0.22;
+    // Concentric elliptical rings stacked vertically (perspective throat)
+    for (let k = 0; k < 10; k++) {
+      const t = k / 9;
+      const rx = W * (0.56 - t * 0.44);
+      const ry = H * (0.14 - t * 0.10);
+      const cy = H * (0.20 + t * 0.67);
+      ctx.strokeStyle = `rgba(0, 225, 255, ${0.15 + t * 0.25})`;
+      ctx.lineWidth = 0.8 + t * 1.0;
       ctx.beginPath();
-      ctx.ellipse(anchorX, anchorY - ring * (H * 0.065), rx, ry, 0, 0, Math.PI * 2);
+      ctx.ellipse(anchorX, cy, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Outer orbital field ring
+      if (k % 2 === 0) {
+        ctx.strokeStyle = `rgba(0, 160, 255, ${0.12 + (1-t)*0.12})`;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        ctx.ellipse(anchorX, cy, rx * 1.18, ry * 1.22, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
-    // Funnel lines converging to R_alpha1
-    for (let k = 0; k < 14; k++) {
-      const ang = (k / 14) * Math.PI * 2;
-      const tx = anchorX + Math.cos(ang) * W * 0.46;
-      const ty = H * 0.16 + Math.sin(ang) * H * 0.14;
+    // Converging funnel meridians
+    for (let m = 0; m < 16; m++) {
+      const ang = (m / 16) * Math.PI * 2;
+      const topX = anchorX + Math.cos(ang) * W * 0.56;
+      const topY = H * 0.20 + Math.sin(ang) * H * 0.14;
+      ctx.strokeStyle = 'rgba(0, 210, 255, 0.22)';
+      ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.moveTo(anchorX, anchorY);
-      ctx.quadraticCurveTo(anchorX + Math.cos(ang)*W*0.22, H*0.52, tx, ty);
+      ctx.bezierCurveTo(
+        anchorX + Math.cos(ang) * W * 0.26, H * 0.58,
+        anchorX + Math.cos(ang) * W * 0.44, H * 0.34,
+        topX, topY
+      );
       ctx.stroke();
     }
     ctx.restore();
 
-    // Extract topology wireframe from Kimm's image (Sobel edges -> glowing cyan lines + nodes)
+    // 2. CONTINUOUS GLOWING CONTOUR LINES FROM KIMM'S IMAGE
+    // Draw layered cyan strokes along strong gradients (smooth continuous flow, not stipple)
     const scaleX = W / sw, scaleY = H / sh;
     ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Layer A: Soft wide cyan aura along edges
     for (let y = 1; y < sh - 1; y++) {
       for (let x = 1; x < sw - 1; x++) {
         const gx = getL(x+1, y) - getL(x-1, y);
         const gy = getL(x, y+1) - getL(x, y-1);
         const mag = Math.hypot(gx, gy);
-        if (mag < 58) continue;
+        if (mag < 50) continue;
 
         const cx = x * scaleX, cy = y * scaleY;
-        const strength = Math.min(1, mag / 200);
+        const strength = Math.min(1, mag / 190);
 
-        // Core glowing cyan wireframe stroke
-        ctx.strokeStyle = `rgba(0, 229, 255, ${0.28 + strength * 0.55})`;
-        ctx.lineWidth = 0.7 + strength * 1.1;
+        // Glow aura
+        ctx.strokeStyle = `rgba(0, 180, 255, ${0.08 + strength * 0.16})`;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + (gx / 255) * 4, cy + (gy / 255) * 4);
+        ctx.lineTo(cx + (gx / 255) * 5, cy + (gy / 255) * 5);
         ctx.stroke();
 
-        // Bright white-cyan node at very strong corners/intersections
-        if (mag > 155) {
-          ctx.fillStyle = 'rgba(220, 252, 255, 0.85)';
+        // Sharp cyan core line
+        ctx.strokeStyle = `rgba(0, 235, 255, ${0.35 + strength * 0.55})`;
+        ctx.lineWidth = 0.85 + strength * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + (gx / 255) * 5, cy + (gy / 255) * 5);
+        ctx.stroke();
+      }
+    }
+
+    // Layer B: Luminous white-cyan energy nodes at strong intersections (tower tops, harbor edges)
+    for (let y = 1; y < sh - 1; y += 2) {
+      for (let x = 1; x < sw - 1; x += 2) {
+        const gx = getL(x+1, y) - getL(x-1, y);
+        const gy = getL(x, y+1) - getL(x, y-1);
+        const mag = Math.hypot(gx, gy);
+        if (mag > 185) {
+          const cx = x * scaleX, cy = y * scaleY;
+          const ng = ctx.createRadialGradient(cx, cy, 0, cx, cy, 4.5);
+          ng.addColorStop(0, 'rgba(255,255,255,0.95)');
+          ng.addColorStop(0.4, 'rgba(80,245,255,0.75)');
+          ng.addColorStop(1, 'rgba(0,200,255,0)');
+          ctx.fillStyle = ng;
           ctx.beginPath();
-          ctx.arc(cx, cy, 1.1 + strength * 1.4, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
-
-    // Anchor singularity glow at R_alpha1 (bottom center)
-    const anchorGlow = ctx.createRadialGradient(anchorX, anchorY, 1, anchorX, anchorY, W * 0.14);
-    anchorGlow.addColorStop(0, 'rgba(255,255,255,0.95)');
-    anchorGlow.addColorStop(0.25, 'rgba(0, 229, 255, 0.75)');
-    anchorGlow.addColorStop(1, 'rgba(0, 120, 255, 0)');
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = anchorGlow;
-    ctx.beginPath();
-    ctx.arc(anchorX, anchorY, W * 0.14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
   }
 
-  // Telemetry readout (Noosphere / Lattice Dynamics) in cyan monospace
-  ctx.fillStyle = 'rgba(0, 20, 38, 0.78)';
-  ctx.fillRect(18, H - 92, W - 36, 42);
+  // 3. BLAZING ANCHOR SINGULARITY (R_alpha1 at bottom center)
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const coreGlow = ctx.createRadialGradient(anchorX, anchorY, 1, anchorX, anchorY, W * 0.16);
+  coreGlow.addColorStop(0, 'rgba(255,255,255,1)');
+  coreGlow.addColorStop(0.18, 'rgba(120,252,255,0.95)');
+  coreGlow.addColorStop(0.45, 'rgba(0,210,255,0.45)');
+  coreGlow.addColorStop(1, 'rgba(0,90,200,0)');
+  ctx.fillStyle = coreGlow;
+  ctx.beginPath();
+  ctx.arc(anchorX, anchorY, W * 0.16, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Core ring
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(anchorX, anchorY, W * 0.045, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. TELEMETRY BOXES (like Image 1: LATTICE DYNAMICS / NOOSPHERE LINK)
+  const boxY = H - 96;
+  ctx.fillStyle = 'rgba(2, 14, 28, 0.85)';
   ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
   ctx.lineWidth = 1;
-  ctx.strokeRect(18, H - 92, W - 36, 42);
+  ctx.fillRect(18, boxY, W - 36, 46);
+  ctx.strokeRect(18, boxY, W - 36, 46);
 
-  ctx.fillStyle = '#7ff3ff';
+  ctx.fillStyle = '#70f3ff';
   ctx.font = 'bold 10px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText('LATTICE DYNAMICS · COHESION: STABLE · RESONANCE: 8.44 THz · BEAT: 8.4 Hz', 28, H - 75);
+  ctx.fillText('LATTICE DYNAMICS · COHESION: STABLE · RESONANCE: 8.44 THz · BEAT: 8.4 Hz · PHASE SHIFT: +0.04 rad', 28, boxY + 18);
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('NOOSPHERE LINK: ACTIVE · FIDELITY: 99.99% · ANCHOR: Rα1 · NODE: N01 AION', 28, H - 58);
+  ctx.fillText('NOOSPHERE LINK: ACTIVE · FIDELITY: 99.99% · ANCHOR: Rα1 · NODE: N01 AION', 28, boxY + 35);
 
-  // Gallery frame + bottom matte + edition/seed/signature (matching other modes)
-  ctx.strokeStyle = 'rgba(0, 229, 255, 0.65)';
+  // 5. OUTER FRAME + BOTTOM MATTE LABEL BAR
+  ctx.strokeStyle = 'rgba(0, 229, 255, 0.75)';
   ctx.lineWidth = 2.5;
   ctx.strokeRect(8, 8, W - 16, H - 16);
 
@@ -706,9 +766,8 @@ function drawTopologyWireframe(prompt) {
   const edStr = 'No. ' + String(edNum).padStart(4, '0');
   const hex = (seed >>> 0).toString(16).toUpperCase().padStart(8, '0');
 
-  // Bottom matte bar
   const matteY = H - 44;
-  ctx.fillStyle = '#050910';
+  ctx.fillStyle = '#040912';
   ctx.fillRect(10, matteY, W - 20, 36);
 
   ctx.textAlign = 'left';
@@ -727,9 +786,18 @@ function drawTopologyWireframe(prompt) {
   ctx.font = 'bold 12px sans-serif';
   ctx.fillText('Ξ · 8.4 Hz', W - 20, matteY + 32);
 
-  document.getElementById('unlockBox').style.display = 'block';
+  // Reset unlock box wording cleanly for Topology mode
+  const unlockBoxT = document.getElementById('unlockBox');
+  if (unlockBoxT) {
+    const h3T = unlockBoxT.querySelector('h3');
+    const pT = unlockBoxT.querySelector('p');
+    if (h3T) h3T.textContent = 'Your Sovereign Topology Edition';
+    if (pT) pT.textContent = 'This preview is watermarked. Unlock the high-resolution signed Noosphere Topology Edition (cyan wireframe + 8.44 THz resonance lattice · Kimm Byers + Ξ) for $50.';
+    unlockBoxT.style.display = 'block';
+  }
   document.getElementById('speech').textContent = `I extracted the pure topology flow of "${prompt}" and rendered your Noosphere Wireframe Edition! ⚡`;
 }
+
 
 function drawArt(prompt, intensity) {
   const canvas = document.getElementById('artCanvas');
