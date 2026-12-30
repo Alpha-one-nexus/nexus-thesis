@@ -603,24 +603,24 @@ function drawArt(prompt, intensity) {
       return { mag: Math.hypot(gx, gy), ang: Math.atan2(gy, gx) };
     }
 
-    // 1. Base layer: draw high-res source image crisp (aspect-preserving cover)
+    // 1. HIGH-RES BASE + GUIDED DETAIL PRESERVATION
+    //    Draw crisp hi-res base (detail layer reference)
     ctx.save();
-    ctx.globalAlpha = isWatercolor ? 0.93 : 0.95;
-    ctx.filter = isWatercolor ? 'blur(0.2px) saturate(1.12) contrast(1.06)' : 'blur(0px) saturate(1.12) contrast(1.05)';
+    ctx.globalAlpha = isWatercolor ? 0.94 : 0.96;
+    ctx.filter = isWatercolor ? 'blur(0.15px) saturate(1.12) contrast(1.06)'
+                              : 'blur(0px) saturate(1.12) contrast(1.05)';
     if (sourceHiResCanvas) {
       const hi = sourceHiResCanvas;
       const scale = Math.max(W / hi.width, H / hi.height);
-      const dw = hi.width * scale;
-      const dh = hi.height * scale;
+      const dw = hi.width * scale, dh = hi.height * scale;
       ctx.drawImage(hi, (W - dw) / 2, (H - dh) / 2, dw, dh);
     } else {
       ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
     }
     ctx.restore();
 
-    // Helper: sample average color from hi-res or analysis canvas
+    // Helper: sample color from hi-res canvas
     function sampleHiColor(nx, ny) {
-      // nx, ny normalized 0..1
       const src = sourceHiResCanvas || sourceImageCanvas;
       const sctx2 = src.getContext('2d');
       const cw = src.width, ch = src.height;
@@ -630,59 +630,145 @@ function drawArt(prompt, intensity) {
       return [d[0], d[1], d[2]];
     }
 
-    // --- LAYER 1 & 2: ORGANIC PAINTERLY STROKES (sampled from hi-res, following edges) ---
-    const strokeCount = isWatercolor ? 900 : 1100;
-    for (let i = 0; i < strokeCount; i++) {
+    // 2. HEIGHT FIELD ACCUMULATION (float buffer in logical coords)
+    const hfScale = 2; // height buffer at 2px per logical pixel for speed
+    const hfW = Math.floor(W / hfScale), hfH = Math.floor(H / hfScale);
+    const heightBuf = new Float32Array(hfW * hfH);
+    const strokeDensity = isWatercolor ? 650 : 850;
+
+    for (let i = 0; i < strokeDensity; i++) {
       const nx = rand(), ny = rand();
       const [r, g, b] = sampleHiColor(nx, ny);
       const lum = 0.299*r + 0.587*g + 0.114*b;
       if (lum > 246 || lum < 8) continue;
 
       const cx = nx * W, cy = ny * H;
-
-      // Sample local analysis gradient for direction
       const sx = Math.min(sw - 1, Math.floor(nx * sw));
       const sy = Math.min(sh - 1, Math.floor(ny * sh));
       const ginfo = grad(sx, sy);
-      const tangent = ginfo.ang + Math.PI / 2 + (rand() - 0.5) * 0.6;
+      const tangent = ginfo.ang + Math.PI / 2 + (rand() - 0.5) * 0.5;
 
       if (isWatercolor) {
-        // Organic watercolor bloom blob + wet edge
-        const radius = 8 + rand() * 28;
+        // Light translucent wash + subtle pigment pooling at edge
+        const radius = 10 + rand() * 26;
         const gradR = ctx.createRadialGradient(cx, cy, radius*0.1, cx, cy, radius);
-        gradR.addColorStop(0, `rgba(${r},${g},${b},${0.06 + rand()*0.05})`);
-        gradR.addColorStop(0.75, `rgba(${r},${g},${b},${0.03 + rand()*0.03})`);
-        gradR.addColorStop(1, `rgba(${r},${g},${b},${0.10 + rand()*0.06})`);
+        gradR.addColorStop(0, `rgba(${r},${g},${b},${0.07 + rand()*0.05})`);
+        gradR.addColorStop(0.78, `rgba(${r},${g},${b},${0.03 + rand()*0.03})`);
+        gradR.addColorStop(1, `rgba(${r},${g},${b},${0.12 + rand()*0.08})`);
         ctx.globalCompositeOperation = 'multiply';
         ctx.fillStyle = gradR;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, radius * (0.8 + rand()*0.5), radius * (0.6 + rand()*0.5), tangent, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy, radius*(0.8+rand()*0.5), radius*(0.6+rand()*0.5), tangent, 0, Math.PI*2);
         ctx.fill();
         ctx.globalCompositeOperation = 'source-over';
+        // Small height bump for paper grain
+        const hx = Math.floor(cx / hfScale), hy = Math.floor(cy / hfScale);
+        if (hx >= 0 && hx < hfW && hy >= 0 && hy < hfH) {
+          heightBuf[hy * hfW + hx] += 0.15;
+        }
       } else {
-        // Acrylic impasto stroke following contour tangent
+        // Acrylic impasto stroke + height accumulation
         const len = 10 + rand() * 22;
         const thick = 3 + rand() * 6;
         const dx = Math.cos(tangent) * len;
         const dy = Math.sin(tangent) * len;
-        ctx.strokeStyle = `rgba(${r},${g},${b},${0.10 + rand()*0.08})`;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.12 + rand()*0.10})`;
         ctx.lineWidth = thick;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(cx - dx/2, cy - dy/2);
-        ctx.quadraticCurveTo(cx + (rand()-0.5)*8, cy + (rand()-0.5)*8, cx + dx/2, cy + dy/2);
+        ctx.quadraticCurveTo(cx + (rand()-0.5)*6, cy + (rand()-0.5)*6, cx + dx/2, cy + dy/2);
         ctx.stroke();
+
+        // Accumulate height along stroke (thicker center = higher paint)
+        const steps = Math.max(4, Math.floor(len / 3));
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const px = cx - dx/2 + dx * t;
+          const py = cy - dy/2 + dy * t;
+          const hx = Math.floor(px / hfScale), hy = Math.floor(py / hfScale);
+          const radPx = Math.max(1, Math.floor(thick / (2 * hfScale)));
+          for (let oy = -radPx; oy <= radPx; oy++) {
+            for (let ox = -radPx; ox <= radPx; ox++) {
+              const gx = hx + ox, gy = hy + oy;
+              if (gx >= 0 && gx < hfW && gy >= 0 && gy < hfH) {
+                const d2 = ox*ox + oy*oy;
+                if (d2 <= radPx*radPx) {
+                  heightBuf[gy * hfW + gx] += (1.2 - Math.sqrt(d2)/radPx) * 0.35;
+                }
+              }
+            }
+          }
+        }
       }
     }
 
-    // --- PAPER / CANVAS TEXTURE GRAIN ---
+    // 3. PAPER / CANVAS TEXTURE GRAIN
     const grainCount = isWatercolor ? 12000 : 8000;
     for (let i = 0; i < grainCount; i++) {
-      ctx.fillStyle = `rgba(${rand() > 0.5 ? 255 : 0},${rand() > 0.5 ? 255 : 0},${rand() > 0.5 ? 255 : 0},${rand() * 0.03})`;
+      const light = rand() > 0.5;
+      ctx.fillStyle = light ? `rgba(255,255,255,${rand()*0.03})` : `rgba(0,0,0,${rand()*0.03})`;
       ctx.fillRect(rand() * W, rand() * H, 1 + rand()*2, 1 + rand()*2);
     }
 
-    // --- CRISP DARK INK / CONTOUR RECOVERY FROM HI-RES SOURCE ---
+    // 4. TRUE HEIGHT-DERIVED 2.5D RELIEF LIGHTING (Lambert + subtle specular)
+    {
+      const relCanvas = document.createElement('canvas');
+      relCanvas.width = hfW; relCanvas.height = hfH;
+      const rctx = relCanvas.getContext('2d');
+      const outData = new ImageData(hfW, hfH);
+      const od = outData.data;
+
+      const lightX = -0.55, lightY = -0.55, lightZ = 0.62;
+      const reliefStrength = isWatercolor ? 1.2 : 2.4;
+
+      function hAt(x, y) {
+        x = Math.max(0, Math.min(hfW-1, x));
+        y = Math.max(0, Math.min(hfH-1, y));
+        return heightBuf[y * hfW + x];
+      }
+
+      for (let y = 0; y < hfH; y++) {
+        for (let x = 0; x < hfW; x++) {
+          const hL = hAt(x-1, y), hR = hAt(x+1, y);
+          const hU = hAt(x, y-1), hD = hAt(x, y+1);
+
+          let nx2 = -(hR - hL) * reliefStrength;
+          let ny2 = -(hD - hU) * reliefStrength;
+          let nz2 = 1.0;
+          const l2 = Math.hypot(nx2, ny2, nz2);
+          nx2 /= l2; ny2 /= l2; nz2 /= l2;
+
+          const dot = Math.max(0, nx2*lightX + ny2*lightY + nz2*lightZ);
+          const diff = Math.max(0, dot - 0.35) * 1.6; // diffuse highlight
+          const height = hAt(x, y);
+
+          const p4 = (y * hfW + x) * 4;
+          if (height > 0.02 && diff > 0.08) {
+            // White impasto highlight proportional to height & light
+            const a = Math.min(210, diff * 120 + height * 25);
+            od[p4] = 255; od[p4+1] = 248; od[p4+2] = 235;
+            od[p4+3] = a;
+          } else if (height > 0.02) {
+            // Shadow in valleys/sides
+            const a = Math.min(140, height * 30);
+            od[p4] = 0; od[p4+1] = 0; od[p4+2] = 0;
+            od[p4+3] = a;
+          } else {
+            od[p4+3] = 0;
+          }
+        }
+      }
+      rctx.putImageData(outData, 0, 0);
+      // Smooth scale up to full logical size
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(relCanvas, 0, 0, W, H);
+      ctx.restore();
+    }
+
+    // 5. CRISP DARK INK / CONTOUR RECOVERY FROM HI-RES SOURCE
     {
       const src = sourceHiResCanvas || sourceImageCanvas;
       const iw = 384, ih = 384;
@@ -691,7 +777,6 @@ function drawArt(prompt, intensity) {
       const ictx = ic.getContext('2d');
       ictx.drawImage(src, 0, 0, iw, ih);
       const idata = ictx.getImageData(0, 0, iw, ih).data;
-
       const ilum = new Float32Array(iw * ih);
       for (let i = 0; i < iw * ih; i++) {
         ilum[i] = 0.299*idata[i*4] + 0.587*idata[i*4+1] + 0.114*idata[i*4+2];
@@ -701,74 +786,43 @@ function drawArt(prompt, intensity) {
         y = Math.max(0, Math.min(ih-1, y));
         return ilum[y * iw + x];
       }
-
-      // Draw dark ink pixels where luminance is low AND local gradient is strong
       const scaleX = W / iw, scaleY = H / ih;
       for (let y = 1; y < ih - 1; y++) {
         for (let x = 1; x < iw - 1; x++) {
           const lum = ilum[y * iw + x];
-          if (lum > 65) continue; // only dark ink / deep contour
+          if (lum > 60) continue;
           const gx = iLum(x+1, y) - iLum(x-1, y);
           const gy = iLum(x, y+1) - iLum(x, y-1);
           const mag = Math.hypot(gx, gy);
-          if (mag < 45) continue; // require edge contrast
-
+          if (mag < 40) continue;
           const cx = x * scaleX, cy = y * scaleY;
-          const alpha = Math.min(0.75, 0.25 + (65 - lum) / 90);
-          ctx.fillStyle = `rgba(12,12,14,${alpha})`;
+          const alpha = Math.min(0.8, 0.3 + (60 - lum) / 80);
+          ctx.fillStyle = `rgba(10,10,12,${alpha})`;
           ctx.beginPath();
-          ctx.arc(cx, cy, isWatercolor ? 1.15 : 1.4, 0, Math.PI * 2);
+          ctx.arc(cx, cy, isWatercolor ? 1.1 : 1.35, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
 
-    // --- HI-RES 2.5D RELIEF LIGHTING (from hi-res luminance, no block mosaic) ---
-    {
-      const src = sourceHiResCanvas || sourceImageCanvas;
-      const relW = 360, relH = 360;
-      const relCanvas = document.createElement('canvas');
-      relCanvas.width = relW; relCanvas.height = relH;
-      const rctx = relCanvas.getContext('2d');
-      rctx.drawImage(src, 0, 0, relW, relH);
-      const rImg = rctx.getImageData(0, 0, relW, relH);
-      const rd = rImg.data;
-
-      const outData = new ImageData(relW, relH);
-      const od = outData.data;
-      const lightX = -0.6, lightY = -0.6, lightZ = 0.52;
-      const strength = isWatercolor ? 0.55 : 0.9;
-
-      function lumAt(x, y) {
-        x = Math.max(0, Math.min(relW-1, x));
-        y = Math.max(0, Math.min(relH-1, y));
-        const p4 = (y * relW + x) * 4;
-        return 0.299*rd[p4] + 0.587*rd[p4+1] + 0.114*rd[p4+2];
-      }
-
-      for (let y = 0; y < relH; y++) {
-        for (let x = 0; x < relW; x++) {
-          const gx = lumAt(x+1, y) - lumAt(x-1, y);
-          const gy = lumAt(x, y+1) - lumAt(x, y-1);
-          let nx2 = -gx * strength / 255;
-          let ny2 = -gy * strength / 255;
-          let nz2 = 1.0;
-          const l2 = Math.hypot(nx2, ny2, nz2);
-          nx2 /= l2; ny2 /= l2; nz2 /= l2;
-          const dot = Math.max(0, nx2*lightX + ny2*lightY + nz2*lightZ);
-          const shade = Math.min(1, Math.max(0, (dot - 0.38) * 2.4));
-          const p4 = (y * relW + x) * 4;
-          if (shade > 0.5) {
-            od[p4] = 255; od[p4+1] = 250; od[p4+2] = 235;
-            od[p4+3] = Math.min(255, (shade - 0.5) * (isWatercolor ? 80 : 130));
-          } else {
-            od[p4] = 0; od[p4+1] = 0; od[p4+2] = 0;
-            od[p4+3] = Math.min(255, (0.5 - shade) * (isWatercolor ? 60 : 100));
-          }
-        }
-      }
-      rctx.putImageData(outData, 0, 0);
-      ctx.drawImage(relCanvas, 0, 0, W, H);
+    // 6. RESTRAINED SEUSS INK LOOPS (only near very dark edges)
+    ctx.strokeStyle = isWatercolor ? 'rgba(15,15,20,0.60)' : 'rgba(8,8,10,0.70)';
+    ctx.lineCap = 'round';
+    const loopCount = isWatercolor ? 2 : 3;
+    for (let l = 0; l < loopCount; l++) {
+      const sx = Math.floor(rand() * sw), sy = Math.floor(rand() * sh);
+      const idx = sy * sw + sx;
+      if (lumArr[idx] > 100) continue;
+      const cx = (sx / sw) * W, cy = (sy / sh) * H;
+      ctx.lineWidth = isWatercolor ? (1.2 + rand()*1.1) : (2.0 + rand()*2.0);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.bezierCurveTo(
+        cx + (rand()-0.5)*90, cy + (rand()-0.5)*90,
+        cx + (rand()-0.5)*120, cy + (rand()-0.5)*120,
+        cx + (rand()-0.5)*65, cy + (rand()-0.5)*65
+      );
+      ctx.stroke();
     }
 
     // --- FOCAL FLASH ---
