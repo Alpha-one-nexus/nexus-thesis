@@ -326,6 +326,7 @@ function pickPalette(prompt) {
 }
 
 let sourceImageCanvas = null;
+let sourceHiResCanvas = null;
 
 let sourceImageData = null;
 
@@ -437,16 +438,29 @@ function loadSourceImage(imgUrl, callback) {
   const img = new Image();
   img.crossOrigin = "anonymous";
   img.onload = function() {
+    // Low-res 128x128 for fast Sobel/palette analysis
     const off = document.createElement('canvas');
     off.width = 128;
     off.height = 128;
     const octx = off.getContext('2d');
     octx.drawImage(img, 0, 0, 128, 128);
     sourceImageCanvas = off;
+
+    // High-res up to 720x720 for crisp base duplication
+    const hi = document.createElement('canvas');
+    const targetW = 720;
+    const aspect = img.height / img.width;
+    hi.width = targetW;
+    hi.height = Math.round(targetW * aspect);
+    const hctx = hi.getContext('2d');
+    hctx.drawImage(img, 0, 0, hi.width, hi.height);
+    sourceHiResCanvas = hi;
+
     if (callback) callback();
   };
   img.onerror = function() {
     sourceImageCanvas = null;
+    sourceHiResCanvas = null;
     if (callback) callback();
   };
   img.src = imgUrl;
@@ -582,11 +596,21 @@ function drawArt(prompt, intensity) {
       return { mag: Math.hypot(gx, gy), ang: Math.atan2(gy, gx) };
     }
 
-    // 1. Base layer: draw source image with slight blur/desaturation control
+    // 1. Base layer: draw high-res source image crisp (aspect-preserving cover)
     ctx.save();
-    ctx.globalAlpha = isWatercolor ? 0.93 : 0.97;
-    ctx.filter = isWatercolor ? 'blur(0.4px) saturate(1.08)' : 'blur(0px) saturate(1.10)';
-    ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
+    ctx.globalAlpha = isWatercolor ? 0.95 : 0.98;
+    ctx.filter = isWatercolor ? 'blur(0.5px) saturate(1.08)' : 'blur(0px) saturate(1.10)';
+    if (sourceHiResCanvas) {
+      const hi = sourceHiResCanvas;
+      const scale = Math.max(W / hi.width, H / hi.height);
+      const dw = hi.width * scale;
+      const dh = hi.height * scale;
+      const dx = (W - dw) / 2;
+      const dy = (H - dh) / 2;
+      ctx.drawImage(hi, dx, dy, dw, dh);
+    } else {
+      ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
+    }
     ctx.restore();
 
     // 2. DIMENSIONAL BRUSHSTROKE ENGINE (3 layered passes from real image analysis)
@@ -625,7 +649,7 @@ function drawArt(prompt, intensity) {
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(tangent + (rand()-0.5)*0.4);
-          ctx.fillStyle = `rgba(${r},${g},${b},${isWatercolor ? 0.14 : 0.22})`;
+          ctx.fillStyle = `rgba(${r},${g},${b},${isWatercolor ? 0.10 : 0.15})`;
           ctx.beginPath();
           ctx.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
           ctx.fill();
@@ -656,7 +680,7 @@ function drawArt(prompt, intensity) {
           const thick = 2.6 + Math.min(4.5, localContrast * 0.08) + rand() * 1.8;
           const dx = Math.cos(tangent) * len;
           const dy = Math.sin(tangent) * len;
-          ctx.strokeStyle = `rgba(${r},${g},${b},${isWatercolor ? 0.20 : 0.32})`;
+          ctx.strokeStyle = `rgba(${r},${g},${b},${isWatercolor ? 0.15 : 0.22})`;
           ctx.lineWidth = thick;
           ctx.beginPath();
           ctx.moveTo(cx - dx/2, cy - dy/2);
@@ -666,25 +690,18 @@ function drawArt(prompt, intensity) {
       }
     }
 
-    // --- LAYER 3: Fine detail & soft dark contour preservation ---
-    {
-      ctx.lineCap = 'round';
-      for (let sy = 1; sy < sh - 1; sy += 2) {
-        for (let sx = 1; sx < sw - 1; sx += 2) {
-          const idx = sy * sw + sx;
-          const lum = lumArr[idx];
-          const { mag, ang } = grad(sx, sy);
-          if (mag > 220 && lum < 75) {
-            const cx = (sx / sw) * W, cy = (sy / sh) * H;
-            const tangent = ang + Math.PI / 2;
-            const len = 5 + Math.min(8, mag * 0.03);
-            ctx.strokeStyle = isWatercolor ? 'rgba(20,20,30,0.42)' : 'rgba(8,8,10,0.58)';
-            ctx.lineWidth = isWatercolor ? 1.1 : 1.4;
-            ctx.beginPath();
-            ctx.moveTo(cx - Math.cos(tangent)*len, cy - Math.sin(tangent)*len);
-            ctx.lineTo(cx + Math.cos(tangent)*len, cy + Math.sin(tangent)*len);
-            ctx.stroke();
-          }
+    // --- LAYER 3: Gentle ink/detail reinforcement (no sticks) ---
+    for (let sy = 1; sy < sh - 1; sy += 3) {
+      for (let sx = 1; sx < sw - 1; sx += 3) {
+        const idx = sy * sw + sx;
+        const lum = lumArr[idx];
+        const { mag } = grad(sx, sy);
+        if (mag > 260 && lum < 65) {
+          const cx = (sx / sw) * W, cy = (sy / sh) * H;
+          ctx.fillStyle = 'rgba(8,8,10,0.38)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 1.3, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
     }
