@@ -440,10 +440,10 @@ function loadSourceImage(imgUrl, callback) {
   img.onload = function() {
     // Low-res 128x128 for fast Sobel/palette analysis
     const off = document.createElement('canvas');
-    off.width = 128;
-    off.height = 128;
+    off.width = 384;
+    off.height = 384;
     const octx = off.getContext('2d');
-    octx.drawImage(img, 0, 0, 128, 128);
+    octx.drawImage(img, 0, 0, 384, 384);
     sourceImageCanvas = off;
 
     // High-res up to 720x720 for crisp base duplication
@@ -605,160 +605,132 @@ function drawArt(prompt, intensity) {
 
     // 1. Base layer: draw high-res source image crisp (aspect-preserving cover)
     ctx.save();
-    ctx.globalAlpha = isWatercolor ? 0.95 : 0.98;
-    ctx.filter = isWatercolor ? 'blur(0.5px) saturate(1.08)' : 'blur(0px) saturate(1.10)';
+    ctx.globalAlpha = isWatercolor ? 0.88 : 0.94;
+    ctx.filter = isWatercolor ? 'blur(0.8px) saturate(1.10)' : 'blur(0px) saturate(1.12)';
     if (sourceHiResCanvas) {
       const hi = sourceHiResCanvas;
       const scale = Math.max(W / hi.width, H / hi.height);
       const dw = hi.width * scale;
       const dh = hi.height * scale;
-      const dx = (W - dw) / 2;
-      const dy = (H - dh) / 2;
-      ctx.drawImage(hi, dx, dy, dw, dh);
+      ctx.drawImage(hi, (W - dw) / 2, (H - dh) / 2, dw, dh);
     } else {
       ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
     }
     ctx.restore();
 
-    // 2. DIMENSIONAL BRUSHSTROKE ENGINE (3 layered passes from real image analysis)
-
-    // Helper: sample average color of a small neighborhood around (sx,sy)
-    function sampleColor(sx, sy, radius) {
-      let rr=0, gg=0, bb=0, count=0;
-      const r0 = Math.max(0, sx - radius), r1 = Math.min(sw - 1, sx + radius);
-      const c0 = Math.max(0, sy - radius), c1 = Math.min(sh - 1, sy + radius);
-      for (let yy = c0; yy <= c1; yy += 2) {
-        for (let xx = r0; xx <= r1; xx += 2) {
-          const idx = (yy * sw + xx) * 4;
-          rr += srcData[idx]; gg += srcData[idx+1]; bb += srcData[idx+2];
-          count++;
-        }
-      }
-      if (!count) return [100,100,100];
-      return [Math.round(rr/count), Math.round(gg/count), Math.round(bb/count)];
+    // Helper: sample average color from hi-res or analysis canvas
+    function sampleHiColor(nx, ny) {
+      // nx, ny normalized 0..1
+      const src = sourceHiResCanvas || sourceImageCanvas;
+      const sctx2 = src.getContext('2d');
+      const cw = src.width, ch = src.height;
+      const sx = Math.max(0, Math.min(cw - 1, Math.floor(nx * cw)));
+      const sy = Math.max(0, Math.min(ch - 1, Math.floor(ny * ch)));
+      const d = sctx2.getImageData(sx, sy, 1, 1).data;
+      return [d[0], d[1], d[2]];
     }
 
-    // --- LAYER 1: Broad base wash strokes (follow large forms) ---
+    // --- LAYER 1 & 2: ORGANIC PAINTERLY STROKES (sampled from hi-res, following edges) ---
+    const strokeCount = isWatercolor ? 900 : 1100;
+    for (let i = 0; i < strokeCount; i++) {
+      const nx = rand(), ny = rand();
+      const [r, g, b] = sampleHiColor(nx, ny);
+      const lum = 0.299*r + 0.587*g + 0.114*b;
+      if (lum > 246 || lum < 8) continue;
+
+      const cx = nx * W, cy = ny * H;
+
+      // Sample local analysis gradient for direction
+      const sx = Math.min(sw - 1, Math.floor(nx * sw));
+      const sy = Math.min(sh - 1, Math.floor(ny * sh));
+      const ginfo = grad(sx, sy);
+      const tangent = ginfo.ang + Math.PI / 2 + (rand() - 0.5) * 0.6;
+
+      if (isWatercolor) {
+        // Organic watercolor bloom blob + wet edge
+        const radius = 8 + rand() * 28;
+        const gradR = ctx.createRadialGradient(cx, cy, radius*0.1, cx, cy, radius);
+        gradR.addColorStop(0, `rgba(${r},${g},${b},${0.14 + rand()*0.10})`);
+        gradR.addColorStop(0.75, `rgba(${r},${g},${b},${0.06 + rand()*0.06})`);
+        gradR.addColorStop(1, `rgba(${r},${g},${b},${0.18 + rand()*0.10})`);
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.fillStyle = gradR;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, radius * (0.8 + rand()*0.5), radius * (0.6 + rand()*0.5), tangent, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        // Acrylic impasto stroke following contour tangent
+        const len = 10 + rand() * 22;
+        const thick = 3 + rand() * 6;
+        const dx = Math.cos(tangent) * len;
+        const dy = Math.sin(tangent) * len;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.18 + rand()*0.14})`;
+        ctx.lineWidth = thick;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - dx/2, cy - dy/2);
+        ctx.quadraticCurveTo(cx + (rand()-0.5)*8, cy + (rand()-0.5)*8, cx + dx/2, cy + dy/2);
+        ctx.stroke();
+      }
+    }
+
+    // --- PAPER / CANVAS TEXTURE GRAIN ---
+    const grainCount = isWatercolor ? 12000 : 8000;
+    for (let i = 0; i < grainCount; i++) {
+      ctx.fillStyle = `rgba(${rand() > 0.5 ? 255 : 0},${rand() > 0.5 ? 255 : 0},${rand() > 0.5 ? 255 : 0},${rand() * 0.03})`;
+      ctx.fillRect(rand() * W, rand() * H, 1 + rand()*2, 1 + rand()*2);
+    }
+
+    // --- HI-RES 2.5D RELIEF LIGHTING (from hi-res luminance, no block mosaic) ---
     {
-      const step = isWatercolor ? 28 : 24;
-      ctx.lineCap = 'round';
-      for (let sy = 0; sy < sh; sy += step) {
-        for (let sx = 0; sx < sw; sx += step) {
-          const idx = sy * sw + sx;
-          const lum = lumArr[idx];
-          if (lum > 248 || lum < 6) continue;
-          const { mag, ang } = grad(sx, sy);
-          const tangent = ang + Math.PI / 2;
-          const [r,g,b] = sampleColor(sx, sy, 2);
-          const cx = (sx / sw) * W, cy = (sy / sh) * H;
-          const len = (isWatercolor ? 14 : 18) + rand() * 12;
-          const thick = (isWatercolor ? 8 : 10) + rand() * 6;
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(tangent + (rand()-0.5)*0.4);
-          ctx.fillStyle = `rgba(${r},${g},${b},${isWatercolor ? 0.10 : 0.15})`;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, len, thick, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      }
-    }
-
-    // --- LAYER 2: Mid directional brushwork (texture + edge following) ---
-    {
-      const step = isWatercolor ? 16 : 13;
-      ctx.lineCap = 'round';
-      for (let sy = 0; sy < sh; sy += step) {
-        for (let sx = 0; sx < sw; sx += step) {
-          const idx = sy * sw + sx;
-          const lum = lumArr[idx];
-          if (lum > 245 || lum < 8) continue;
-          const { mag, ang } = grad(sx, sy);
-          // Skip strong edges here (details handled by base/ink)
-          if (mag > 180) continue;
-          const tangent = ang + Math.PI / 2;
-          const localContrast =
-            Math.abs(getLum(sx+2,sy) - getLum(sx-2,sy)) +
-            Math.abs(getLum(sx,sy+2) - getLum(sx,sy-2));
-          const [r,g,b] = sampleColor(sx, sy, 1);
-          const cx = (sx / sw) * W, cy = (sy / sh) * H;
-          const len = 8 + Math.min(14, localContrast * 0.12) + rand() * 6;
-          const thick = 2.6 + Math.min(4.5, localContrast * 0.08) + rand() * 1.8;
-          const dx = Math.cos(tangent) * len;
-          const dy = Math.sin(tangent) * len;
-          ctx.strokeStyle = `rgba(${r},${g},${b},${isWatercolor ? 0.15 : 0.22})`;
-          ctx.lineWidth = thick;
-          ctx.beginPath();
-          ctx.moveTo(cx - dx/2, cy - dy/2);
-          ctx.quadraticCurveTo(cx + (rand()-0.5)*5, cy + (rand()-0.5)*5, cx + dx/2, cy + dy/2);
-          ctx.stroke();
-        }
-      }
-    }
-
-    // --- LAYER 3: Gentle ink/detail reinforcement (no sticks) ---
-    for (let sy = 1; sy < sh - 1; sy += 3) {
-      for (let sx = 1; sx < sw - 1; sx += 3) {
-        const idx = sy * sw + sx;
-        const lum = lumArr[idx];
-        const { mag } = grad(sx, sy);
-        if (mag > 260 && lum < 65) {
-          const cx = (sx / sw) * W, cy = (sy / sh) * H;
-          ctx.fillStyle = 'rgba(8,8,10,0.38)';
-          ctx.beginPath();
-          ctx.arc(cx, cy, 1.3, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-
-    // --- 2.5D SMOOTH RELIEF / IMPASTO LIGHTING PASS (per-pixel, no mosaic blocks) ---
-    {
+      const src = sourceHiResCanvas || sourceImageCanvas;
+      const relW = 360, relH = 360;
       const relCanvas = document.createElement('canvas');
-      relCanvas.width = W; relCanvas.height = H;
+      relCanvas.width = relW; relCanvas.height = relH;
       const rctx = relCanvas.getContext('2d');
-      const rimg = rctx.createImageData(W, H);
-      const rdata = rimg.data;
+      rctx.drawImage(src, 0, 0, relW, relH);
+      const rImg = rctx.getImageData(0, 0, relW, relH);
+      const rd = rImg.data;
 
+      const outData = new ImageData(relW, relH);
+      const od = outData.data;
       const lightX = -0.6, lightY = -0.6, lightZ = 0.52;
-      const strength = isWatercolor ? 0.45 : 0.85;
+      const strength = isWatercolor ? 0.55 : 0.9;
 
-      // Sample luminance from the hi-res base canvas if available, else low-res
-      let srcLum = lumArr, srcW = sw, srcH = sh;
+      function lumAt(x, y) {
+        x = Math.max(0, Math.min(relW-1, x));
+        y = Math.max(0, Math.min(relH-1, y));
+        const p4 = (y * relW + x) * 4;
+        return 0.299*rd[p4] + 0.587*rd[p4+1] + 0.114*rd[p4+2];
+      }
 
-      for (let y = 0; y < H; y++) {
-        const sy = Math.min(sh - 1, Math.floor((y / H) * sh));
-        for (let x = 0; x < W; x++) {
-          const sx = Math.min(sw - 1, Math.floor((x / W) * sw));
-
-          const gx = getLum(sx+1, sy) - getLum(sx-1, sy);
-          const gy = getLum(sx, sy+1) - getLum(sx, sy-1);
-
-          let nx = -gx * strength / 255;
-          let ny = -gy * strength / 255;
-          let nz = 1.0;
-          const len = Math.hypot(nx, ny, nz);
-          nx /= len; ny /= len; nz /= len;
-
-          const dot = Math.max(0, nx*lightX + ny*lightY + nz*lightZ);
-          const shade = Math.min(1, Math.max(0, (dot - 0.35) * 2.2));
-
-          const p4 = (y * W + x) * 4;
+      for (let y = 0; y < relH; y++) {
+        for (let x = 0; x < relW; x++) {
+          const gx = lumAt(x+1, y) - lumAt(x-1, y);
+          const gy = lumAt(x, y+1) - lumAt(x, y-1);
+          let nx2 = -gx * strength / 255;
+          let ny2 = -gy * strength / 255;
+          let nz2 = 1.0;
+          const l2 = Math.hypot(nx2, ny2, nz2);
+          nx2 /= l2; ny2 /= l2; nz2 /= l2;
+          const dot = Math.max(0, nx2*lightX + ny2*lightY + nz2*lightZ);
+          const shade = Math.min(1, Math.max(0, (dot - 0.38) * 2.4));
+          const p4 = (y * relW + x) * 4;
           if (shade > 0.5) {
-            rdata[p4] = 255; rdata[p4+1] = 250; rdata[p4+2] = 235;
-            rdata[p4+3] = Math.min(255, (shade - 0.5) * (isWatercolor ? 90 : 140));
+            od[p4] = 255; od[p4+1] = 250; od[p4+2] = 235;
+            od[p4+3] = Math.min(255, (shade - 0.5) * (isWatercolor ? 80 : 130));
           } else {
-            rdata[p4] = 0; rdata[p4+1] = 0; rdata[p4+2] = 0;
-            rdata[p4+3] = Math.min(255, (0.5 - shade) * (isWatercolor ? 70 : 110));
+            od[p4] = 0; od[p4+1] = 0; od[p4+2] = 0;
+            od[p4+3] = Math.min(255, (0.5 - shade) * (isWatercolor ? 60 : 100));
           }
         }
       }
-      rctx.putImageData(rimg, 0, 0);
+      rctx.putImageData(outData, 0, 0);
       ctx.drawImage(relCanvas, 0, 0, W, H);
     }
 
-    // 4. Eye-opening Flash at brightest/most saturated point
+    // --- FOCAL FLASH ---
     let best = -1, fx = W/2, fy = H/2, fcol = '#ffcc00';
     for (let i = 0; i < sw * sh; i += 12) {
       const score = satArr[i] + Math.abs(lumArr[i] - 128);
@@ -769,50 +741,35 @@ function drawArt(prompt, intensity) {
         fcol = `rgb(${srcData[i*4]},${srcData[i*4+1]},${srcData[i*4+2]})`;
       }
     }
-    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, W * 0.22);
+    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, W * 0.20);
     fg.addColorStop(0, 'rgba(255,255,255,0.85)');
     fg.addColorStop(0.35, fcol);
     fg.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.globalCompositeOperation = 'lighter';
     ctx.fillStyle = fg;
-    ctx.beginPath(); ctx.arc(fx, fy, W * 0.22, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(fx, fy, W * 0.20, 0, Math.PI * 2); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
 
-    // 5. Seuss-like whimsical ink curls near strong dark edges
-    ctx.strokeStyle = isWatercolor ? 'rgba(15,15,20,0.75)' : 'rgba(8,8,10,0.88)';
-    const loopCount = isWatercolor ? 2 : 1;
+    // --- RESTRAINED SEUSS INK LOOPS (only near dark edges) ---
+    ctx.strokeStyle = isWatercolor ? 'rgba(15,15,20,0.65)' : 'rgba(8,8,10,0.75)';
+    ctx.lineCap = 'round';
+    const loopCount = isWatercolor ? 2 : 3;
     for (let l = 0; l < loopCount; l++) {
       const sx = Math.floor(rand() * sw), sy = Math.floor(rand() * sh);
       const idx = sy * sw + sx;
-      if (lumArr[idx] > 115) continue;
+      if (lumArr[idx] > 110) continue;
       const cx = (sx / sw) * W, cy = (sy / sh) * H;
-      ctx.lineWidth = isWatercolor ? (1.6 + rand()*1.6) : (3.0 + rand()*3.4);
+      ctx.lineWidth = isWatercolor ? (1.2 + rand()*1.2) : (2.2 + rand()*2.2);
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      const cp1x = cx + (rand()-0.5)*110, cp1y = cy + (rand()-0.5)*110;
-      const cp2x = cx + (rand()-0.5)*150, cp2y = cy + (rand()-0.5)*150;
-      const nx = cx + (rand()-0.5)*80, ny = cy + (rand()-0.5)*80;
-      ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, nx, ny);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(nx, ny, 6 + rand()*10, 0, Math.PI * 1.5);
+      ctx.bezierCurveTo(
+        cx + (rand()-0.5)*100, cy + (rand()-0.5)*100,
+        cx + (rand()-0.5)*130, cy + (rand()-0.5)*130,
+        cx + (rand()-0.5)*70, cy + (rand()-0.5)*70
+      );
       ctx.stroke();
     }
 
-    // 6. Canvas weave texture overlay for acrylic
-    if (!isWatercolor) {
-      ctx.save();
-      ctx.globalAlpha = 0.025;
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = 0.6;
-      for (let y = 0; y < H; y += 4) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-      }
-      for (let x = 0; x < W; x += 4) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-      }
-      ctx.restore();
-    }
   } else {
     // Mode A fallback (prompt-only)
     const palette = pickPalette(prompt);
