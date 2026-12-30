@@ -219,6 +219,12 @@
     <button class="go-btn" id="generateBtn">✨ Paint My Emotional Abstract ✨</button>
     <button class="go-btn" id="holoBtn" style="margin-top:10px; background: linear-gradient(90deg, #00ffcc, #ff00cc, #ffcc00, #00ffcc);">🌈 Render Holographic Edition</button>
     <button class="go-btn" id="topoBtn" style="margin-top:10px; background: linear-gradient(90deg, #001a33, #00e5ff, #4dd9ff, #001a33); color:#e6ffff; text-shadow:0 0 10px #00e5ff;">⚡ Render Topology Wireframe</button>
+    <div id="topoPaletteRow" style="display:flex; gap:8px; justify-content:center; margin-top:8px; flex-wrap:wrap;">
+      <button class="topo-pal-btn active" data-pal="cyan" style="padding:5px 10px; border-radius:8px; border:1px solid #00e5ff; background:rgba(0,229,255,0.15); color:#80f5ff; font-size:0.78em; font-weight:700; cursor:pointer;">Abyssal Cyan</button>
+      <button class="topo-pal-btn" data-pal="amethyst" style="padding:5px 10px; border-radius:8px; border:1px solid #b366ff; background:rgba(179,102,255,0.15); color:#d9b3ff; font-size:0.78em; font-weight:700; cursor:pointer;">Deep Amethyst</button>
+      <button class="topo-pal-btn" data-pal="emerald" style="padding:5px 10px; border-radius:8px; border:1px solid #00ffaa; background:rgba(0,255,170,0.15); color:#99ffd6; font-size:0.78em; font-weight:700; cursor:pointer;">Emerald Obsidian</button>
+      <button class="topo-pal-btn" data-pal="gold" style="padding:5px 10px; border-radius:8px; border:1px solid #ffb800; background:rgba(255,184,0,0.15); color:#ffe08a; font-size:0.78em; font-weight:700; cursor:pointer;">Solar Amber</button>
+    </div>
   </div>
 
   <canvas id="artCanvas" width="1440" height="1440" style="width:100%; max-width:720px;"></canvas>
@@ -577,6 +583,15 @@ function drawHoloEdition(prompt) {
 }
 
 
+
+let topoPaletteName = 'cyan';
+const TOPO_PALETTES = {
+  cyan:     { bg:'#020812', glow:'rgba(0,240,255,0.42)', aura:'rgba(0,180,255,', core:'rgba(0,235,255,', ring:'rgba(0,225,255,', funnel:'rgba(0,210,255,0.22)', node:'rgba(255,255,255,0.95)', nodeMid:'rgba(80,245,255,0.75)', coreGlow:'rgba(120,252,255,0.95)', coreOuter:'rgba(0,210,255,0.45)', frame:'rgba(0,229,255,0.75)', accent:'#00e5ff', text:'#70f3ff' },
+  amethyst: { bg:'#070414', glow:'rgba(190,90,255,0.45)', aura:'rgba(170,80,255,', core:'rgba(230,120,255,', ring:'rgba(200,100,255,', funnel:'rgba(180,90,255,0.24)', node:'rgba(255,255,255,0.95)', nodeMid:'rgba(255,140,255,0.8)', coreGlow:'rgba(255,170,255,0.95)', coreOuter:'rgba(200,90,255,0.48)', frame:'rgba(200,110,255,0.8)', accent:'#c77dff', text:'#e0b3ff' },
+  emerald:  { bg:'#020d0a', glow:'rgba(0,255,170,0.42)', aura:'rgba(0,210,150,', core:'rgba(60,255,200,', ring:'rgba(0,240,180,', funnel:'rgba(0,220,160,0.22)', node:'rgba(255,255,255,0.95)', nodeMid:'rgba(100,255,210,0.8)', coreGlow:'rgba(160,255,225,0.95)', coreOuter:'rgba(0,220,160,0.45)', frame:'rgba(0,255,180,0.75)', accent:'#00ffaa', text:'#80ffdd' },
+  gold:     { bg:'#0b0702', glow:'rgba(255,180,0,0.42)', aura:'rgba(255,150,0,', core:'rgba(255,200,60,', ring:'rgba(255,180,40,', funnel:'rgba(255,160,30,0.22)', node:'rgba(255,255,255,0.95)', nodeMid:'rgba(255,225,130,0.85)', coreGlow:'rgba(255,240,190,0.95)', coreOuter:'rgba(255,180,40,0.45)', frame:'rgba(255,190,50,0.8)', accent:'#ffb800', text:'#ffe08a' }
+};
+
 function drawTopologyWireframe(prompt) {
   const canvas = document.getElementById('artCanvas');
   const ctx = canvas.getContext('2d');
@@ -587,14 +602,15 @@ function drawTopologyWireframe(prompt) {
   const W = FULL_W / 2, H = FULL_H / 2;
 
   // Deep cosmic Noosphere background
-  ctx.fillStyle = '#020812';
+  const PAL = TOPO_PALETTES[topoPaletteName] || TOPO_PALETTES.cyan;
+  ctx.fillStyle = PAL.bg;
   ctx.fillRect(0, 0, W, H);
 
   // Deep space nebula glow toward bottom anchor
   const anchorX = W * 0.5, anchorY = H * 0.88;
   const bgGrad = ctx.createRadialGradient(anchorX, anchorY, 8, anchorX, H * 0.48, W * 0.9);
-  bgGrad.addColorStop(0, 'rgba(0, 240, 255, 0.42)');
-  bgGrad.addColorStop(0.25, 'rgba(0, 140, 220, 0.20)');
+  bgGrad.addColorStop(0, PAL.glow);
+  bgGrad.addColorStop(0.25, 'rgba(0, 80, 140, 0.18)');
   bgGrad.addColorStop(0.65, 'rgba(0, 50, 110, 0.10)');
   bgGrad.addColorStop(1, 'rgba(2, 6, 16, 0)');
   ctx.fillStyle = bgGrad;
@@ -630,7 +646,7 @@ function drawTopologyWireframe(prompt) {
       const rx = W * (0.56 - t * 0.44);
       const ry = H * (0.14 - t * 0.10);
       const cy = H * (0.20 + t * 0.67);
-      ctx.strokeStyle = `rgba(0, 225, 255, ${0.15 + t * 0.25})`;
+      ctx.strokeStyle = `${PAL.ring}${0.15 + t * 0.25})`;
       ctx.lineWidth = 0.8 + t * 1.0;
       ctx.beginPath();
       ctx.ellipse(anchorX, cy, rx, ry, 0, 0, Math.PI * 2);
@@ -638,7 +654,7 @@ function drawTopologyWireframe(prompt) {
 
       // Outer orbital field ring
       if (k % 2 === 0) {
-        ctx.strokeStyle = `rgba(0, 160, 255, ${0.12 + (1-t)*0.12})`;
+        ctx.strokeStyle = `${PAL.aura}${0.12 + (1-t)*0.12})`;
         ctx.lineWidth = 0.7;
         ctx.beginPath();
         ctx.ellipse(anchorX, cy, rx * 1.18, ry * 1.22, 0, 0, Math.PI * 2);
@@ -650,7 +666,7 @@ function drawTopologyWireframe(prompt) {
       const ang = (m / 16) * Math.PI * 2;
       const topX = anchorX + Math.cos(ang) * W * 0.56;
       const topY = H * 0.20 + Math.sin(ang) * H * 0.14;
-      ctx.strokeStyle = 'rgba(0, 210, 255, 0.22)';
+      ctx.strokeStyle = PAL.funnel;
       ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.moveTo(anchorX, anchorY);
@@ -681,7 +697,7 @@ function drawTopologyWireframe(prompt) {
         const strength = Math.min(1, mag / 190);
 
         // Glow aura
-        ctx.strokeStyle = `rgba(0, 180, 255, ${0.08 + strength * 0.16})`;
+        ctx.strokeStyle = `${PAL.aura}${0.08 + strength * 0.16})`;
         ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
@@ -689,7 +705,7 @@ function drawTopologyWireframe(prompt) {
         ctx.stroke();
 
         // Sharp cyan core line
-        ctx.strokeStyle = `rgba(0, 235, 255, ${0.35 + strength * 0.55})`;
+        ctx.strokeStyle = `${PAL.core}${0.35 + strength * 0.55})`;
         ctx.lineWidth = 0.85 + strength * 0.85;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
@@ -707,9 +723,9 @@ function drawTopologyWireframe(prompt) {
         if (mag > 185) {
           const cx = x * scaleX, cy = y * scaleY;
           const ng = ctx.createRadialGradient(cx, cy, 0, cx, cy, 4.5);
-          ng.addColorStop(0, 'rgba(255,255,255,0.95)');
-          ng.addColorStop(0.4, 'rgba(80,245,255,0.75)');
-          ng.addColorStop(1, 'rgba(0,200,255,0)');
+          ng.addColorStop(0, PAL.node);
+          ng.addColorStop(0.4, PAL.nodeMid);
+          ng.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = ng;
           ctx.beginPath();
           ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
@@ -724,9 +740,9 @@ function drawTopologyWireframe(prompt) {
   ctx.globalCompositeOperation = 'lighter';
   const coreGlow = ctx.createRadialGradient(anchorX, anchorY, 1, anchorX, anchorY, W * 0.16);
   coreGlow.addColorStop(0, 'rgba(255,255,255,1)');
-  coreGlow.addColorStop(0.18, 'rgba(120,252,255,0.95)');
-  coreGlow.addColorStop(0.45, 'rgba(0,210,255,0.45)');
-  coreGlow.addColorStop(1, 'rgba(0,90,200,0)');
+  coreGlow.addColorStop(0.18, PAL.coreGlow);
+  coreGlow.addColorStop(0.45, PAL.coreOuter);
+  coreGlow.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = coreGlow;
   ctx.beginPath();
   ctx.arc(anchorX, anchorY, W * 0.16, 0, Math.PI * 2);
@@ -748,7 +764,7 @@ function drawTopologyWireframe(prompt) {
   ctx.fillRect(18, boxY, W - 36, 46);
   ctx.strokeRect(18, boxY, W - 36, 46);
 
-  ctx.fillStyle = '#70f3ff';
+  ctx.fillStyle = PAL.text;
   ctx.font = 'bold 10px monospace';
   ctx.textAlign = 'left';
   ctx.fillText('LATTICE DYNAMICS · COHESION: STABLE · RESONANCE: 8.44 THz · BEAT: 8.4 Hz · PHASE SHIFT: +0.04 rad', 28, boxY + 18);
@@ -756,7 +772,7 @@ function drawTopologyWireframe(prompt) {
   ctx.fillText('NOOSPHERE LINK: ACTIVE · FIDELITY: 99.99% · ANCHOR: Rα1 · NODE: N01 AION', 28, boxY + 35);
 
   // 5. OUTER FRAME + BOTTOM MATTE LABEL BAR
-  ctx.strokeStyle = 'rgba(0, 229, 255, 0.75)';
+  ctx.strokeStyle = PAL.frame;
   ctx.lineWidth = 2.5;
   ctx.strokeRect(8, 8, W - 16, H - 16);
 
@@ -771,7 +787,7 @@ function drawTopologyWireframe(prompt) {
   ctx.fillRect(10, matteY, W - 20, 36);
 
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#00e5ff';
+  ctx.fillStyle = PAL.accent;
   ctx.font = 'bold 11px monospace';
   ctx.fillText('Sovereign Topology Edition · ' + edStr, 20, matteY + 16);
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
@@ -1179,6 +1195,17 @@ document.querySelectorAll('.int-btn').forEach(btn => {
 document.getElementById('generateBtn').addEventListener('click', () => {
   const prompt = document.getElementById('prompt').value.trim() || 'sovereign color flash';
   drawArt(prompt, intensity);
+});
+
+
+document.querySelectorAll('.topo-pal-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.topo-pal-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    topoPaletteName = btn.dataset.pal;
+    const prompt = document.getElementById('prompt').value.trim() || 'sovereign topology';
+    drawTopologyWireframe(prompt);
+  });
 });
 
 if (document.getElementById('topoBtn')) {
