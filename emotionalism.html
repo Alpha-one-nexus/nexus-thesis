@@ -925,6 +925,19 @@ function drawArt(prompt, intensity) {
   }
 
   document.getElementById('unlockBox').style.display = 'block';
+
+  // Update Unlock button link with edition, seed, price, piece metadata
+  (function() {
+    const btn = document.querySelector('.unlock-btn');
+    if (btn) {
+      const pName = encodeURIComponent(prompt || 'Digital Edition');
+      const pr = (typeof tierPrice !== 'undefined' && !isNaN(tierPrice)) ? tierPrice : 50;
+      const edNo = String(edNum).padStart(4, '0');
+      const sd = (typeof hex !== 'undefined') ? (hex.slice(0,4) + '-' + hex.slice(4,8)) : '';
+      btn.href = `order.html?piece=${pName}&price=${pr}&edition=${edNo}&seed=${sd}`;
+    }
+  })();
+
   document.getElementById('speech').textContent = isWatercolor
     ? `I analyzed the watercolor washes and texture of "${prompt}" and painted your Sovereign Emotionalism edition! ✨`
     : `I analyzed the acrylic brushwork, edges, and canvas texture of "${prompt}" and painted your Sovereign Emotionalism edition! ✨`;
