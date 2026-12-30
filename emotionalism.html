@@ -489,512 +489,150 @@ function exportHighRes() {
 }
 
 function drawHoloEdition(prompt) {
+  // First render the base painterly piece
+  drawArt(prompt, 'vivid');
+
   const canvas = document.getElementById('artCanvas');
   const ctx = canvas.getContext('2d');
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const W = canvas.width, H = canvas.height;
 
-  // First draw the base painterly piece
-  drawArt(prompt, 'vivid');
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const Wp = canvas.width, Hp = canvas.height;
+  // Grab height buffer saved by drawArt
+  const hdata = window.__nexusLastHeightBuf;
 
-  // Overlay holographic effects
   ctx.save();
 
-  // A. Depth-map parallax silhouette (multi-offset ghost layers)
-  if (sourceImageCanvas) {
-    const sw = sourceImageCanvas.width, sh = sourceImageCanvas.height;
-    const sctx = sourceImageCanvas.getContext('2d');
-    const d = sctx.getImageData(0, 0, sw, sh).data;
-    // Create a quick luminance depth proxy
-    const depthCanvas = document.createElement('canvas');
-    depthCanvas.width = sw; depthCanvas.height = sh;
-    const dctx = depthCanvas.getContext('2d');
-    const dImg = dctx.createImageData(sw, sh);
-    for (let i = 0; i < sw * sh; i++) {
-      const lum = 0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2];
-      const val = Math.floor(255 - lum); // darker = closer
-      dImg.data[i*4] = val;
-      dImg.data[i*4+1] = val;
-      dImg.data[i*4+2] = val;
-      dImg.data[i*4+3] = 255;
-    }
-    dctx.putImageData(dImg, 0, 0);
+  // 1. PRISMATIC DIFFRACTION FOIL (hue shift driven by height normals)
+  if (hdata && hdata.buf) {
+    const { buf, w: hw, h: hh } = hdata;
+    let maxH = 0.0001;
+    for (let i = 0; i < buf.length; i++) if (buf[i] > maxH) maxH = buf[i];
 
-    // Chromatic parallax ghosts (cyan left, magenta right)
-    ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha = 0.28;
-    ctx.drawImage(depthCanvas, -6, 0, W, H);
-    ctx.globalAlpha = 0.22;
-    ctx.drawImage(depthCanvas, 6, 0, W, H);
-    ctx.globalCompositeOperation = 'source-over';
+    const foilCanvas = document.createElement('canvas');
+    foilCanvas.width = hw; foilCanvas.height = hh;
+    const fctx = foilCanvas.getContext('2d');
+    const fimg = fctx.createImageData(hw, hh);
+    const fd = fimg.data;
+
+    function hAt(x, y) {
+      x = Math.max(0, Math.min(hw-1, x));
+      y = Math.max(0, Math.min(hh-1, y));
+      return buf[y * hw + x] / maxH;
+    }
+
+    for (let y = 0; y < hh; y++) {
+      for (let x = 0; x < hw; x++) {
+        const dx = hAt(x+1, y) - hAt(x-1, y);
+        const dy = hAt(x, y+1) - hAt(x, y-1);
+        const angle = Math.atan2(dy, dx); // normal tilt
+        const hue = ((angle * 180 / Math.PI) + (x / hw) * 120 + (y / hh) * 80 + 360) % 360;
+        const hgt = hAt(x, y);
+
+        // Convert HSL to RGB quickly
+        const c = 0.65, l = 0.55 + hgt * 0.25;
+        const hp = (hue % 360) / 60;
+        const X = c * (1 - Math.abs(hp % 2 - 1));
+        let r1=0,g1=0,b1=0;
+        if (hp < 1) { r1=c; g1=X; }
+        else if (hp < 2) { r1=X; g1=c; }
+        else if (hp < 3) { g1=c; b1=X; }
+        else if (hp < 4) { g1=X; b1=c; }
+        else if (hp < 5) { r1=X; b1=c; }
+        else { r1=c; b1=X; }
+        const m = l - 0.5 * c;
+        const p4 = (y * hw + x) * 4;
+        fd[p4]   = Math.round((r1 + m) * 255);
+        fd[p4+1] = Math.round((g1 + m) * 255);
+        fd[p4+2] = Math.round((b1 + m) * 255);
+        fd[p4+3] = Math.min(255, Math.round((0.18 + hgt * 0.45) * 255));
+      }
+    }
+    fctx.putImageData(fimg, 0, 0);
+
+    ctx.globalCompositeOperation = 'overlay';
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(foilCanvas, 0, 0, W, H);
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   }
 
-  // B. Iridescent interference bands
-  const shift = Math.floor(Date.now() / 20) % 360;
-  const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, `hsla(${shift}, 100%, 60%, 0.16)`);
-  grad.addColorStop(0.33, `hsla(${(shift+90)%360}, 100%, 60%, 0.14)`);
-  grad.addColorStop(0.66, `hsla(${(shift+180)%360}, 100%, 60%, 0.16)`);
-  grad.addColorStop(1, `hsla(${(shift+270)%360}, 100%, 60%, 0.14)`);
-  ctx.globalCompositeOperation = 'overlay';
-  ctx.fillStyle = grad;
+  // 2. DIAGONAL HOLOGRAPHIC SHEEN SWEEP (static bright band)
+  const sweepGrad = ctx.createLinearGradient(0, 0, W, H);
+  sweepGrad.addColorStop(0.0, 'rgba(255,255,255,0)');
+  sweepGrad.addColorStop(0.32, 'rgba(0,255,255,0.22)');
+  sweepGrad.addColorStop(0.38, 'rgba(255,255,255,0.42)');
+  sweepGrad.addColorStop(0.44, 'rgba(255,0,204,0.22)');
+  sweepGrad.addColorStop(0.52, 'rgba(255,255,255,0)');
+  sweepGrad.addColorStop(0.75, 'rgba(255,204,0,0.18)');
+  sweepGrad.addColorStop(1.0, 'rgba(255,255,255,0)');
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = sweepGrad;
   ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
 
-  // C. Subtle holographic scanlines / micro-prism lines
-  ctx.globalAlpha = 0.12;
+  // 3. 3D PARALLAX DEPTH LAYERS (chromatic ghosting from luminance depth)
+  if (hdata && hdata.buf) {
+    const { buf, w: hw, h: hh } = hdata;
+    const depthCanvas = document.createElement('canvas');
+    depthCanvas.width = hw; depthCanvas.height = hh;
+    const dctx = depthCanvas.getContext('2d');
+    const dimg = dctx.createImageData(hw, hh);
+    let maxH = 0.0001;
+    for (let i = 0; i < buf.length; i++) if (buf[i] > maxH) maxH = buf[i];
+    for (let i = 0; i < buf.length; i++) {
+      const v = Math.min(255, Math.round((buf[i] / maxH) * 255));
+      dimg.data[i*4] = v;
+      dimg.data[i*4+1] = v;
+      dimg.data[i*4+2] = v;
+      dimg.data[i*4+3] = 255;
+    }
+    dctx.putImageData(dimg, 0, 0);
+
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 0.30;
+    ctx.drawImage(depthCanvas, -10, 0, W, H);
+    ctx.globalAlpha = 0.24;
+    ctx.drawImage(depthCanvas, 10, 0, W, H);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // 4. LUMINOUS SEAM CONTOUR GLOW + MICRO-SCANLINES
+  ctx.globalAlpha = 0.14;
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 1;
   for (let y = 0; y < H; y += 6) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = 'source-over';
 
-  // D. Holographic badge
-  ctx.fillStyle = 'rgba(0,0,0,0.65)';
-  ctx.fillRect(W/2 - 100, 18, 200, 32);
+  // 5. HOLOGRAPHIC FRAME EDGE + BADGE
+  ctx.strokeStyle = 'rgba(0,255,204,0.85)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, W - 16, H - 16);
+  ctx.strokeStyle = 'rgba(255,0,204,0.55)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(14, 14, W - 28, H - 28);
+
+  ctx.fillStyle = 'rgba(0,0,0,0.72)';
+  ctx.fillRect(W/2 - 140, 18, 280, 34);
   ctx.fillStyle = '#00ffcc';
-  ctx.font = 'bold 16px "Comic Neue", Comic Sans MS, sans-serif';
+  ctx.font = 'bold 15px "Comic Neue", Comic Sans MS, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('HOLOGRAPHIC EDITION', W/2, 40);
+  ctx.fillText('HOLOGRAPHIC EDITION · 3D DATA', W/2, 41);
 
   ctx.restore();
 
-  // Update speech + unlock box to holographic wording
-  document.getElementById('speech').textContent = `I rendered your holographic Sovereign Emotionalism edition of "${prompt}"! ✨`;
+  // Update speech + unlock box wording
+  document.getElementById('speech').textContent = `I rendered your prismatic Holographic Sovereign Emotionalism edition of "${prompt}" with 3D depth data! ✨`;
   const unlockBox = document.getElementById('unlockBox');
   if (unlockBox) {
     const h3 = unlockBox.querySelector('h3');
     const p = unlockBox.querySelector('p');
     if (h3) h3.textContent = 'Your Holographic Emotionalism Piece';
-    if (p) p.textContent = 'This holographic preview is watermarked. Unlock the high-resolution holographic digital edition (Kimm Byers + Ξ) for $50.';
+    if (p) p.textContent = 'This holographic preview is watermarked. Unlock the high-resolution holographic digital edition + 3D Depth Map (Kimm Byers + Ξ) for $50.';
     unlockBox.style.display = 'block';
   }
-}
-
-function drawArt(prompt, intensity) {
-  const canvas = document.getElementById('artCanvas');
-  const ctx = canvas.getContext('2d');
-  // Render at 2x logical resolution (1440x1440 physical, 720x720 logical coordinates)
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.scale(2, 2);
-  const FULL_W = canvas.width / 2, FULL_H = canvas.height / 2;
-  // Gallery frame geometry (logical coords)
-  const framePad = 28;
-  const matteH = 74;
-  const W = FULL_W - framePad * 2;
-  const H = FULL_H - framePad * 2 - matteH;
-  const offX = framePad, offY = framePad;
-
-  // Draw outer gallery frame background + matte
-  ctx.fillStyle = '#0b0c10';
-  ctx.fillRect(0, 0, FULL_W, FULL_H);
-  // Subtle outer frame bevel
-  ctx.strokeStyle = 'rgba(255,204,0,0.65)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(8, 8, FULL_W - 16, FULL_H - 16);
-  ctx.strokeStyle = 'rgba(0,255,204,0.35)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(14, 14, FULL_W - 28, FULL_H - 28);
-
-  // Clip artwork area to inner rectangle
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(offX, offY, W, H);
-  ctx.clip();
-  ctx.translate(offX, offY);
-  const seed = hashStr(prompt + '|' + intensity);
-  let rng = seed;
-  function rand() {
-    rng = (rng * 1664525 + 1013904223) >>> 0;
-    return rng / 4294967296;
-  }
-
-  const isWatercolor = /watercolor|r1-special|r2-special/i.test(prompt) || /watercolor/i.test(window.location.search);
-
-  ctx.fillStyle = isWatercolor ? '#f7f2e8' : '#111015';
-  ctx.fillRect(0, 0, W, H);
-
-  if (sourceImageCanvas) {
-    const sw = sourceImageCanvas.width, sh = sourceImageCanvas.height;
-    const sctx = sourceImageCanvas.getContext('2d');
-    const srcData = sctx.getImageData(0, 0, sw, sh).data;
-
-    // Precompute luminance, saturation, edges, and local contrast for texture analysis
-    const lumArr = new Float32Array(sw * sh);
-    const satArr = new Float32Array(sw * sh);
-    for (let i = 0; i < sw * sh; i++) {
-      const r = srcData[i*4], g = srcData[i*4+1], b = srcData[i*4+2];
-      lumArr[i] = 0.299*r + 0.587*g + 0.114*b;
-      satArr[i] = Math.max(r,g,b) - Math.min(r,g,b);
-    }
-
-    function getLum(x, y) {
-      x = Math.max(0, Math.min(sw-1, x));
-      y = Math.max(0, Math.min(sh-1, y));
-      return lumArr[y*sw + x];
-    }
-
-    // Sobel gradient (edge strength + direction)
-    function grad(x, y) {
-      const gx = getLum(x+1,y-1) + 2*getLum(x+1,y) + getLum(x+1,y+1)
-               - getLum(x-1,y-1) - 2*getLum(x-1,y) - getLum(x-1,y+1);
-      const gy = getLum(x-1,y+1) + 2*getLum(x,y+1) + getLum(x+1,y+1)
-               - getLum(x-1,y-1) - 2*getLum(x,y-1) - getLum(x+1,y-1);
-      return { mag: Math.hypot(gx, gy), ang: Math.atan2(gy, gx) };
-    }
-
-    // 1. HIGH-RES BASE + GUIDED DETAIL PRESERVATION
-    ctx.save();
-    ctx.globalAlpha = 1.0;
-    ctx.filter = 'blur(0px) saturate(1.10) contrast(1.05)';
-    if (sourceHiResCanvas) {
-      const hi = sourceHiResCanvas;
-      const scale = Math.max(W / hi.width, H / hi.height);
-      const dw = hi.width * scale, dh = hi.height * scale;
-      ctx.drawImage(hi, (W - dw) / 2, (H - dh) / 2, dw, dh);
-    } else {
-      ctx.drawImage(sourceImageCanvas, 0, 0, W, H);
-    }
-    ctx.restore();
-
-    // Helper: sample color from hi-res canvas
-    function sampleHiColor(nx, ny) {
-      const src = sourceHiResCanvas || sourceImageCanvas;
-      const sctx2 = src.getContext('2d');
-      const cw = src.width, ch = src.height;
-      const sx = Math.max(0, Math.min(cw - 1, Math.floor(nx * cw)));
-      const sy = Math.max(0, Math.min(ch - 1, Math.floor(ny * ch)));
-      const d = sctx2.getImageData(sx, sy, 1, 1).data;
-      return [d[0], d[1], d[2]];
-    }
-
-    // 2. HEIGHT FIELD ACCUMULATION
-    const hfScale = 2;
-    const hfW = Math.floor(W / hfScale), hfH = Math.floor(H / hfScale);
-    const heightBuf = new Float32Array(hfW * hfH);
-    const strokeDensity = isWatercolor ? 420 : 650;
-
-    for (let i = 0; i < strokeDensity; i++) {
-      const nx = rand(), ny = rand();
-      const [r, g, b] = sampleHiColor(nx, ny);
-      const lum = 0.299*r + 0.587*g + 0.114*b;
-      if (lum > 246 || lum < 8) continue;
-
-      const cx = nx * W, cy = ny * H;
-      const sx = Math.min(sw - 1, Math.floor(nx * sw));
-      const sy = Math.min(sh - 1, Math.floor(ny * sh));
-      const ginfo = grad(sx, sy);
-      const tangent = ginfo.ang + Math.PI / 2 + (rand() - 0.5) * 0.5;
-
-      if (isWatercolor) {
-        const radius = 10 + rand() * 26;
-        const gradR = ctx.createRadialGradient(cx, cy, radius*0.1, cx, cy, radius);
-        gradR.addColorStop(0, `rgba(${r},${g},${b},${0.05 + rand()*0.04})`);
-        gradR.addColorStop(0.78, `rgba(${r},${g},${b},${0.03 + rand()*0.03})`);
-        gradR.addColorStop(1, `rgba(${r},${g},${b},${0.12 + rand()*0.08})`);
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.fillStyle = gradR;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, radius*(0.8+rand()*0.5), radius*(0.6+rand()*0.5), tangent, 0, Math.PI*2);
-        ctx.fill();
-        ctx.globalCompositeOperation = 'source-over';
-        const hx = Math.floor(cx / hfScale), hy = Math.floor(cy / hfScale);
-        if (hx >= 0 && hx < hfW && hy >= 0 && hy < hfH) {
-          heightBuf[hy * hfW + hx] += 0.15;
-        }
-      } else {
-        const len = 10 + rand() * 22;
-        const thick = 3 + rand() * 6;
-        const dx = Math.cos(tangent) * len;
-        const dy = Math.sin(tangent) * len;
-        ctx.strokeStyle = `rgba(${r},${g},${b},${0.08 + rand()*0.07})`;
-        ctx.lineWidth = thick;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(cx - dx/2, cy - dy/2);
-        ctx.quadraticCurveTo(cx + (rand()-0.5)*6, cy + (rand()-0.5)*6, cx + dx/2, cy + dy/2);
-        ctx.stroke();
-
-        const steps = Math.max(4, Math.floor(len / 3));
-        for (let s = 0; s <= steps; s++) {
-          const t = s / steps;
-          const px = cx - dx/2 + dx * t;
-          const py = cy - dy/2 + dy * t;
-          const hx = Math.floor(px / hfScale), hy = Math.floor(py / hfScale);
-          const radPx = Math.max(1, Math.floor(thick / (2 * hfScale)));
-          for (let oy = -radPx; oy <= radPx; oy++) {
-            for (let ox = -radPx; ox <= radPx; ox++) {
-              const gx = hx + ox, gy = hy + oy;
-              if (gx >= 0 && gx < hfW && gy >= 0 && gy < hfH) {
-                const d2 = ox*ox + oy*oy;
-                if (d2 <= radPx*radPx) {
-                  heightBuf[gy * hfW + gx] += (1.2 - Math.sqrt(d2)/radPx) * 0.35;
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // 3. PAPER / CANVAS TEXTURE GRAIN
-    const grainCount = isWatercolor ? 12000 : 8000;
-    for (let i = 0; i < grainCount; i++) {
-      const light = rand() > 0.5;
-      ctx.fillStyle = light ? `rgba(255,255,255,${rand()*0.03})` : `rgba(0,0,0,${rand()*0.03})`;
-      ctx.fillRect(rand() * W, rand() * H, 1 + rand()*2, 1 + rand()*2);
-    }
-
-    // 4. TRUE HEIGHT-DERIVED 2.5D RELIEF LIGHTING
-    {
-      const relCanvas = document.createElement('canvas');
-      relCanvas.width = hfW; relCanvas.height = hfH;
-      const rctx = relCanvas.getContext('2d');
-      const outData = new ImageData(hfW, hfH);
-      const od = outData.data;
-
-      const lightX = -0.55, lightY = -0.55, lightZ = 0.62;
-      const reliefStrength = isWatercolor ? 1.2 : 2.4;
-
-      function hAt(x, y) {
-        x = Math.max(0, Math.min(hfW-1, x));
-        y = Math.max(0, Math.min(hfH-1, y));
-        return heightBuf[y * hfW + x];
-      }
-
-      for (let y = 0; y < hfH; y++) {
-        for (let x = 0; x < hfW; x++) {
-          const hL = hAt(x-1, y), hR = hAt(x+1, y);
-          const hU = hAt(x, y-1), hD = hAt(x, y+1);
-
-          let nx2 = -(hR - hL) * reliefStrength;
-          let ny2 = -(hD - hU) * reliefStrength;
-          let nz2 = 1.0;
-          const l2 = Math.hypot(nx2, ny2, nz2);
-          nx2 /= l2; ny2 /= l2; nz2 /= l2;
-
-          const dot = Math.max(0, nx2*lightX + ny2*lightY + nz2*lightZ);
-          const diff = Math.max(0, dot - 0.35) * 1.6;
-          const height = hAt(x, y);
-
-          const p4 = (y * hfW + x) * 4;
-          if (height > 0.02 && diff > 0.08) {
-            const a = Math.min(210, diff * 120 + height * 25);
-            od[p4] = 255; od[p4+1] = 248; od[p4+2] = 235;
-            od[p4+3] = a;
-          } else if (height > 0.02) {
-            const a = Math.min(140, height * 30);
-            od[p4] = 0; od[p4+1] = 0; od[p4+2] = 0;
-            od[p4+3] = a;
-          } else {
-            od[p4+3] = 0;
-          }
-        }
-      }
-      rctx.putImageData(outData, 0, 0);
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(relCanvas, 0, 0, W, H);
-      ctx.restore();
-    }
-
-    // 5. CRISP DARK INK / CONTOUR RECOVERY FROM HI-RES SOURCE
-    {
-      const src = sourceHiResCanvas || sourceImageCanvas;
-      const iw = 384, ih = 384;
-      const ic = document.createElement('canvas');
-      ic.width = iw; ic.height = ih;
-      const ictx = ic.getContext('2d');
-      ictx.drawImage(src, 0, 0, iw, ih);
-      const idata = ictx.getImageData(0, 0, iw, ih).data;
-      const ilum = new Float32Array(iw * ih);
-      for (let i = 0; i < iw * ih; i++) {
-        ilum[i] = 0.299*idata[i*4] + 0.587*idata[i*4+1] + 0.114*idata[i*4+2];
-      }
-      function iLum(x, y) {
-        x = Math.max(0, Math.min(iw-1, x));
-        y = Math.max(0, Math.min(ih-1, y));
-        return ilum[y * iw + x];
-      }
-      const scaleX = W / iw, scaleY = H / ih;
-      for (let y = 1; y < ih - 1; y++) {
-        for (let x = 1; x < iw - 1; x++) {
-          const lum = ilum[y * iw + x];
-          if (lum > (isWatercolor ? 42 : 60)) continue;
-          const gx = iLum(x+1, y) - iLum(x-1, y);
-          const gy = iLum(x, y+1) - iLum(x, y-1);
-          const mag = Math.hypot(gx, gy);
-          if (mag < (isWatercolor ? 75 : 40)) continue;
-          const cx = x * scaleX, cy = y * scaleY;
-          const alpha = Math.min(0.8, 0.3 + (60 - lum) / 80);
-          ctx.fillStyle = `rgba(10,10,12,${alpha})`;
-          ctx.beginPath();
-          ctx.arc(cx, cy, isWatercolor ? 0.85 : 1.35, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
-
-    // --- FOCAL FLASH ---
-    let best = -1, fx = W/2, fy = H/2, fcol = '#ffcc00';
-    for (let i = 0; i < sw * sh; i += 12) {
-      const score = satArr[i] + Math.abs(lumArr[i] - 128);
-      if (score > best) {
-        best = score;
-        fx = (i % sw) / sw * W;
-        fy = Math.floor(i / sw) / sh * H;
-        fcol = `rgb(${srcData[i*4]},${srcData[i*4+1]},${srcData[i*4+2]})`;
-      }
-    }
-    const fg = ctx.createRadialGradient(fx, fy, 0, fx, fy, W * 0.20);
-    fg.addColorStop(0, 'rgba(255,255,255,0.85)');
-    fg.addColorStop(0.35, fcol);
-    fg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = fg;
-    ctx.beginPath(); ctx.arc(fx, fy, W * 0.20, 0, Math.PI * 2); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-
-    // --- RESTRAINED SEUSS INK LOOPS (only near dark edges) ---
-    ctx.strokeStyle = isWatercolor ? 'rgba(15,15,20,0.65)' : 'rgba(8,8,10,0.75)';
-    ctx.lineCap = 'round';
-    const loopCount = isWatercolor ? 2 : 3;
-    for (let l = 0; l < loopCount; l++) {
-      const sx = Math.floor(rand() * sw), sy = Math.floor(rand() * sh);
-      const idx = sy * sw + sx;
-      if (lumArr[idx] > 110) continue;
-      const cx = (sx / sw) * W, cy = (sy / sh) * H;
-      ctx.lineWidth = isWatercolor ? (1.2 + rand()*1.2) : (2.2 + rand()*2.2);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.bezierCurveTo(
-        cx + (rand()-0.5)*100, cy + (rand()-0.5)*100,
-        cx + (rand()-0.5)*130, cy + (rand()-0.5)*130,
-        cx + (rand()-0.5)*70, cy + (rand()-0.5)*70
-      );
-      ctx.stroke();
-    }
-
-  } else {
-    // Mode A fallback (prompt-only)
-    const palette = pickPalette(prompt);
-    const layers = intensity === 'gentle' ? 4 : intensity === 'vivid' ? 7 : 10;
-    for (let i = 0; i < layers; i++) {
-      const color = palette[Math.floor(rand() * palette.length)];
-      const cx = rand() * W, cy = rand() * H;
-      const r = (0.25 + rand() * 0.5) * W;
-      const grad = ctx.createRadialGradient(cx, cy, r*0.1, cx, cy, r);
-      grad.addColorStop(0, color + 'cc');
-      grad.addColorStop(1, color + '00');
-      ctx.globalCompositeOperation = 'screen';
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  }
-
-  // Paper grain overlay
-  for (let i = 0; i < 3000; i++) {
-    ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.03})`;
-    ctx.fillRect(Math.random()*W, Math.random()*H, 1.4, 1.4);
-  }
-
-  ctx.restore(); // end artwork clip
-
-  // Inner frame stroke around artwork
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(offX, offY, W, H);
-
-  // Bottom matte label bar background
-  const matteY = offY + H + 6;
-  ctx.fillStyle = '#0b0c10';
-  ctx.fillRect(offX, matteY, W, matteH - 6);
-
-  // Lower-right signature stamp
-  // Lower-right signature in bottom matte
-  ctx.fillStyle = 'rgba(255,255,255,0.96)';
-  ctx.font = 'bold 20px "Comic Neue", Comic Sans MS, sans-serif';
-  ctx.textAlign = 'right';
-  ctx.fillText('Kimm Byers', offX + W - 14, matteY + 30);
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillStyle = '#ffcc00';
-  ctx.fillText('Ξ', offX + W - 14, matteY + 54);
-  ctx.font = '10px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.70)';
-  ctx.fillText('Sovereign Emotionalism · 8.4 Hz Tether', offX + W - 44, matteY + 54);
-
-  // Lower-left edition stamp
-  let edNum = parseInt(localStorage.getItem('sovereign_edition_counter_v1') || '0', 10) + 1;
-  localStorage.setItem('sovereign_edition_counter_v1', edNum);
-  const edStr = 'No. ' + String(edNum).padStart(4, '0');
-  ctx.fillStyle = 'rgba(0,0,0,0.55)';
-  ctx.fillRect(20, H - 65, 190, 58);
-  ctx.fillStyle = '#ffcc00';
-  ctx.font = 'bold 16px "Comic Neue", Comic Sans MS, sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText('Digital Edition', 30, H - 40);
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText(edStr, 30, H - 18);
-  const hex = (seed >>> 0).toString(16).toUpperCase().padStart(8, '0');
-  // Pass edition metadata to order.html
-  const unlockBtnMeta = document.querySelector('.unlock-btn');
-  if (unlockBtnMeta) {
-    const pTitle = encodeURIComponent(prompt);
-    unlockBtnMeta.href = `order.html?piece=${pTitle}&price=${typeof tierPrice !== 'undefined' ? tierPrice : 50}&edition=${edNum}&seed=${hex.slice(0,4)}-${hex.slice(4,8)}`;
-  }
-
-  ctx.font = '10px sans-serif';
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillText('SEED: ' + hex.slice(0,4) + '-' + hex.slice(4,8), 30, H - 6);
-
-  // Watermark (skip if unlocked=1)
-  const isUnlocked = new URLSearchParams(window.location.search).get('unlocked') === '1';
-  if (!isUnlocked) {
-    ctx.save();
-    ctx.globalAlpha = 0.15;
-    ctx.fillStyle = '#000';
-    ctx.font = 'bold 34px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.translate(W/2, H/2);
-    ctx.rotate(-Math.PI / 6);
-    ctx.fillText('PREVIEW · UNLOCK', 0, 0);
-    ctx.restore();
-  }
-
-    // Reset unlock box wording to standard Digital Edition
-  const unlockBoxReset = document.getElementById('unlockBox');
-  if (unlockBoxReset) {
-    const h3r = unlockBoxReset.querySelector('h3');
-    const pr = unlockBoxReset.querySelector('p');
-    if (h3r) h3r.textContent = 'Your Sovereign Emotionalism Piece';
-    if (pr) pr.textContent = 'This preview is watermarked. Unlock the high-resolution, signed dimensional original digital edition (3-layer brushwork + 2.5D relief + holographic depth data · Kimm Byers + Ξ) for ' + (typeof tierPrice !== 'undefined' ? ('$' + tierPrice.toLocaleString('en-US')) : '$50') + '.';
-  }
-
-  document.getElementById('unlockBox').style.display = 'block';
-
-  // Update Unlock button link with edition, seed, price, piece metadata
-  (function() {
-    const btn = document.querySelector('.unlock-btn');
-    if (btn) {
-      const pName = encodeURIComponent(prompt || 'Digital Edition');
-      const pr = (typeof tierPrice !== 'undefined' && !isNaN(tierPrice)) ? tierPrice : 50;
-      const edNo = String(edNum).padStart(4, '0');
-      const sd = (typeof hex !== 'undefined') ? (hex.slice(0,4) + '-' + hex.slice(4,8)) : '';
-      btn.href = `order.html?piece=${pName}&price=${pr}&edition=${edNo}&seed=${sd}`;
-    }
-  })();
-
-  document.getElementById('speech').textContent = isWatercolor
-    ? `I analyzed the watercolor washes and texture of "${prompt}" and painted your Sovereign Emotionalism edition! ✨`
-    : `I analyzed the acrylic brushwork, edges, and canvas texture of "${prompt}" and painted your Sovereign Emotionalism edition! ✨`;
 }
 
 // UI wiring
