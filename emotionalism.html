@@ -606,7 +606,7 @@ function drawArt(prompt, intensity) {
     // 1. Base layer: draw high-res source image crisp (aspect-preserving cover)
     ctx.save();
     ctx.globalAlpha = isWatercolor ? 0.93 : 0.95;
-    ctx.filter = isWatercolor ? 'blur(0.2px) saturate(1.10)' : 'blur(0px) saturate(1.12)';
+    ctx.filter = isWatercolor ? 'blur(0.2px) saturate(1.12) contrast(1.06)' : 'blur(0px) saturate(1.12) contrast(1.05)';
     if (sourceHiResCanvas) {
       const hi = sourceHiResCanvas;
       const scale = Math.max(W / hi.width, H / hi.height);
@@ -650,9 +650,9 @@ function drawArt(prompt, intensity) {
         // Organic watercolor bloom blob + wet edge
         const radius = 8 + rand() * 28;
         const gradR = ctx.createRadialGradient(cx, cy, radius*0.1, cx, cy, radius);
-        gradR.addColorStop(0, `rgba(${r},${g},${b},${0.14 + rand()*0.10})`);
-        gradR.addColorStop(0.75, `rgba(${r},${g},${b},${0.06 + rand()*0.06})`);
-        gradR.addColorStop(1, `rgba(${r},${g},${b},${0.18 + rand()*0.10})`);
+        gradR.addColorStop(0, `rgba(${r},${g},${b},${0.06 + rand()*0.05})`);
+        gradR.addColorStop(0.75, `rgba(${r},${g},${b},${0.03 + rand()*0.03})`);
+        gradR.addColorStop(1, `rgba(${r},${g},${b},${0.10 + rand()*0.06})`);
         ctx.globalCompositeOperation = 'multiply';
         ctx.fillStyle = gradR;
         ctx.beginPath();
@@ -665,7 +665,7 @@ function drawArt(prompt, intensity) {
         const thick = 3 + rand() * 6;
         const dx = Math.cos(tangent) * len;
         const dy = Math.sin(tangent) * len;
-        ctx.strokeStyle = `rgba(${r},${g},${b},${0.18 + rand()*0.14})`;
+        ctx.strokeStyle = `rgba(${r},${g},${b},${0.10 + rand()*0.08})`;
         ctx.lineWidth = thick;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -680,6 +680,47 @@ function drawArt(prompt, intensity) {
     for (let i = 0; i < grainCount; i++) {
       ctx.fillStyle = `rgba(${rand() > 0.5 ? 255 : 0},${rand() > 0.5 ? 255 : 0},${rand() > 0.5 ? 255 : 0},${rand() * 0.03})`;
       ctx.fillRect(rand() * W, rand() * H, 1 + rand()*2, 1 + rand()*2);
+    }
+
+    // --- CRISP DARK INK / CONTOUR RECOVERY FROM HI-RES SOURCE ---
+    {
+      const src = sourceHiResCanvas || sourceImageCanvas;
+      const iw = 384, ih = 384;
+      const ic = document.createElement('canvas');
+      ic.width = iw; ic.height = ih;
+      const ictx = ic.getContext('2d');
+      ictx.drawImage(src, 0, 0, iw, ih);
+      const idata = ictx.getImageData(0, 0, iw, ih).data;
+
+      const ilum = new Float32Array(iw * ih);
+      for (let i = 0; i < iw * ih; i++) {
+        ilum[i] = 0.299*idata[i*4] + 0.587*idata[i*4+1] + 0.114*idata[i*4+2];
+      }
+      function iLum(x, y) {
+        x = Math.max(0, Math.min(iw-1, x));
+        y = Math.max(0, Math.min(ih-1, y));
+        return ilum[y * iw + x];
+      }
+
+      // Draw dark ink pixels where luminance is low AND local gradient is strong
+      const scaleX = W / iw, scaleY = H / ih;
+      for (let y = 1; y < ih - 1; y++) {
+        for (let x = 1; x < iw - 1; x++) {
+          const lum = ilum[y * iw + x];
+          if (lum > 65) continue; // only dark ink / deep contour
+          const gx = iLum(x+1, y) - iLum(x-1, y);
+          const gy = iLum(x, y+1) - iLum(x, y-1);
+          const mag = Math.hypot(gx, gy);
+          if (mag < 45) continue; // require edge contrast
+
+          const cx = x * scaleX, cy = y * scaleY;
+          const alpha = Math.min(0.75, 0.25 + (65 - lum) / 90);
+          ctx.fillStyle = `rgba(12,12,14,${alpha})`;
+          ctx.beginPath();
+          ctx.arc(cx, cy, isWatercolor ? 1.15 : 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
 
     // --- HI-RES 2.5D RELIEF LIGHTING (from hi-res luminance, no block mosaic) ---
