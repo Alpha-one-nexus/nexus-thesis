@@ -786,16 +786,16 @@ function drawArt(prompt, intensity) {
       for (let y = 1; y < ih - 1; y++) {
         for (let x = 1; x < iw - 1; x++) {
           const lum = ilum[y * iw + x];
-          if (lum > 60) continue;
+          if (lum > (isWatercolor ? 42 : 60)) continue;
           const gx = iLum(x+1, y) - iLum(x-1, y);
           const gy = iLum(x, y+1) - iLum(x, y-1);
           const mag = Math.hypot(gx, gy);
-          if (mag < 40) continue;
+          if (mag < (isWatercolor ? 75 : 40)) continue;
           const cx = x * scaleX, cy = y * scaleY;
           const alpha = Math.min(0.8, 0.3 + (60 - lum) / 80);
           ctx.fillStyle = `rgba(10,10,12,${alpha})`;
           ctx.beginPath();
-          ctx.arc(cx, cy, isWatercolor ? 1.1 : 1.35, 0, Math.PI * 2);
+          ctx.arc(cx, cy, isWatercolor ? 0.85 : 1.35, 0, Math.PI * 2);
           ctx.fill();
         }
       }
