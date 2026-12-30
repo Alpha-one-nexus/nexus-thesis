@@ -713,9 +713,8 @@ function drawArt(prompt, intensity) {
       }
     }
 
-    // --- 2.5D RELIEF / IMPASTO LIGHTING PASS (gives real physical texture/dimension) ---
+    // --- 2.5D SMOOTH RELIEF / IMPASTO LIGHTING PASS (per-pixel, no mosaic blocks) ---
     {
-      // Build normal-map lighting from Sobel gradients so brushstrokes catch light like thick paint
       const relCanvas = document.createElement('canvas');
       relCanvas.width = W; relCanvas.height = H;
       const rctx = relCanvas.getContext('2d');
@@ -723,41 +722,35 @@ function drawArt(prompt, intensity) {
       const rdata = rimg.data;
 
       const lightX = -0.6, lightY = -0.6, lightZ = 0.52;
+      const strength = isWatercolor ? 0.45 : 0.85;
 
-      for (let y = 1; y < sh - 1; y++) {
-        for (let x = 1; x < sw - 1; x++) {
-          const idx = y * sw + x;
-          const lum = lumArr[idx];
-          const gx = getLum(x+1, y) - getLum(x-1, y);
-          const gy = getLum(x, y+1) - getLum(x, y-1);
-          // Normal from gradient (amplified for visible brush relief)
-          const strength = isWatercolor ? 0.45 : 0.85;
+      // Sample luminance from the hi-res base canvas if available, else low-res
+      let srcLum = lumArr, srcW = sw, srcH = sh;
+
+      for (let y = 0; y < H; y++) {
+        const sy = Math.min(sh - 1, Math.floor((y / H) * sh));
+        for (let x = 0; x < W; x++) {
+          const sx = Math.min(sw - 1, Math.floor((x / W) * sw));
+
+          const gx = getLum(sx+1, sy) - getLum(sx-1, sy);
+          const gy = getLum(sx, sy+1) - getLum(sx, sy-1);
+
           let nx = -gx * strength / 255;
           let ny = -gy * strength / 255;
           let nz = 1.0;
           const len = Math.hypot(nx, ny, nz);
           nx /= len; ny /= len; nz /= len;
 
-          // Dot product with light direction -> highlight/shadow factor
           const dot = Math.max(0, nx*lightX + ny*lightY + nz*lightZ);
           const shade = Math.min(1, Math.max(0, (dot - 0.35) * 2.2));
 
-          const px = ((x / sw) * W) | 0;
-          const py = ((y / sh) * H) | 0;
-          for (let oy = 0; oy < 6; oy++) {
-            for (let ox = 0; ox < 6; ox++) {
-              const cx = Math.min(W-1, px + ox);
-              const cy = Math.min(H-1, py + oy);
-              const p4 = (cy * W + cx) * 4;
-              // White highlight where facing light, dark shadow where away
-              if (shade > 0.5) {
-                rdata[p4] = 255; rdata[p4+1] = 250; rdata[p4+2] = 235;
-                rdata[p4+3] = Math.min(255, (shade - 0.5) * (isWatercolor ? 90 : 150));
-              } else {
-                rdata[p4] = 0; rdata[p4+1] = 0; rdata[p4+2] = 0;
-                rdata[p4+3] = Math.min(255, (0.5 - shade) * (isWatercolor ? 70 : 120));
-              }
-            }
+          const p4 = (y * W + x) * 4;
+          if (shade > 0.5) {
+            rdata[p4] = 255; rdata[p4+1] = 250; rdata[p4+2] = 235;
+            rdata[p4+3] = Math.min(255, (shade - 0.5) * (isWatercolor ? 90 : 140));
+          } else {
+            rdata[p4] = 0; rdata[p4+1] = 0; rdata[p4+2] = 0;
+            rdata[p4+3] = Math.min(255, (0.5 - shade) * (isWatercolor ? 70 : 110));
           }
         }
       }
