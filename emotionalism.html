@@ -605,8 +605,8 @@ function drawArt(prompt, intensity) {
 
     // 1. Base layer: draw high-res source image crisp (aspect-preserving cover)
     ctx.save();
-    ctx.globalAlpha = isWatercolor ? 0.88 : 0.94;
-    ctx.filter = isWatercolor ? 'blur(0.8px) saturate(1.10)' : 'blur(0px) saturate(1.12)';
+    ctx.globalAlpha = isWatercolor ? 0.93 : 0.95;
+    ctx.filter = isWatercolor ? 'blur(0.2px) saturate(1.10)' : 'blur(0px) saturate(1.12)';
     if (sourceHiResCanvas) {
       const hi = sourceHiResCanvas;
       const scale = Math.max(W / hi.width, H / hi.height);
