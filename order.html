@@ -296,6 +296,30 @@ function copySummary() {
         alert('Please select and copy the summary box manually.');
     });
 }
+
+// Auto-fill order form from emotionalism.html Unlock URL parameters
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const piece = params.get('piece');
+  const price = params.get('price');
+  const edition = params.get('edition');
+  const seed = params.get('seed');
+
+  if (piece) {
+    const titleInput = document.querySelector('input[placeholder*="Acrylic 1"], input[placeholder*="Watercolor"]');
+    if (titleInput) titleInput.value = decodeURIComponent(piece);
+  }
+
+  if (edition || seed || price) {
+    const notes = document.querySelector('textarea');
+    if (notes) {
+      const line = `[Sovereign Emotionalism Digital Edition] Piece: ${piece || ''} | Tier: $${price || ''} | Edition No: ${edition || ''} | Seed: ${seed || ''}`;
+      if (!notes.value.includes('[Sovereign Emotionalism')) {
+        notes.value = line + (notes.value ? '\n' + notes.value : '');
+      }
+    }
+  }
+})();
 </script>
 </body>
 </html>
