@@ -234,8 +234,10 @@
     <p>This preview is watermarked. Unlock the high-resolution, signed digital edition (Kimm Byers + Ξ) for <strong>$50</strong>.</p>
     <a href="order.html" class="unlock-btn">Unlock High-Res — $50</a>
     <div style="margin-top:10px;">
-      <button onclick="exportHighRes()" style="padding:10px 18px; border-radius:10px; border:1px solid #00ffcc; background:rgba(0,255,204,0.12); color:#00ffcc; font-weight:700; cursor:pointer;">⬇️ Download Test 1440px PNG</button>
-      <button onclick="exportDepth16()" style="margin-left:8px; padding:10px 16px; border-radius:10px; border:1px solid #ffcc00; background:rgba(255,204,0,0.12); color:#ffcc00; font-weight:700; cursor:pointer;">🗺️ Download Depth Map</button>
+      <div id="postUnlockPanel" style="display:none; margin-top:12px;">
+        <button onclick="exportHighRes()" style="padding:10px 18px; border-radius:10px; border:1px solid #00ffcc; background:rgba(0,255,204,0.12); color:#00ffcc; font-weight:700; cursor:pointer;">⬇️ Download 1440px High-Res PNG</button>
+        <button onclick="exportDepth16()" style="margin-left:8px; padding:10px 16px; border-radius:10px; border:1px solid #ffcc00; background:rgba(255,204,0,0.12); color:#ffcc00; font-weight:700; cursor:pointer;">🗺️ Download 3D Depth Map</button>
+      </div>
     </div>
     <p style="margin-top:14px; font-size:0.9em; color:#ccc;">
       Want a physical original hand-painted by Kimm?
@@ -1076,6 +1078,11 @@ function drawArt(prompt, intensity) {
   }
 
   document.getElementById('unlockBox').style.display = 'block';
+  const isUnlockedNow = new URLSearchParams(window.location.search).get('unlocked') === '1';
+  const postPanel = document.getElementById('postUnlockPanel');
+  const unlockBtnEl = document.querySelector('.unlock-btn');
+  if (postPanel) postPanel.style.display = isUnlockedNow ? 'block' : 'none';
+  if (unlockBtnEl) unlockBtnEl.style.display = isUnlockedNow ? 'none' : 'inline-block';
 
   // Update Unlock button link with edition, seed, price, piece metadata
   (function() {
