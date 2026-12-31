@@ -593,34 +593,42 @@ function drawTopologyWireframe(prompt) {
     }
     ctx.restore();
 
-    // 2. CONTINUOUS GLOWING CONTOUR LINES FROM KIMM'S IMAGE
-    // Draw layered cyan strokes along strong gradients (smooth continuous flow, not stipple)
+    // 2. CRYSTAL-CLEAR MULTI-LAYER CONTOUR EXTRACTION (3 depth planes)
     const scaleX = W / sw, scaleY = H / sh;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Layer A: Soft wide cyan aura along edges
-    for (let y = 1; y < sh - 1; y++) {
-      for (let x = 1; x < sw - 1; x++) {
+    // Pass A: Background depth plane (soft wide cyan aura, offset -2px)
+    ctx.save();
+    ctx.translate(-2, -1);
+    for (let y = 1; y < sh - 1; y += 1) {
+      for (let x = 1; x < sw - 1; x += 1) {
         const gx = getL(x+1, y) - getL(x-1, y);
         const gy = getL(x, y+1) - getL(x, y-1);
         const mag = Math.hypot(gx, gy);
-        if (mag < 50) continue;
-
+        if (mag < 55) continue;
         const cx = x * scaleX, cy = y * scaleY;
-        const strength = Math.min(1, mag / 190);
-
-        // Glow aura
-        ctx.strokeStyle = `${PAL.aura}${0.08 + strength * 0.16})`;
-        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = `${PAL.aura}0.10)`;
+        ctx.lineWidth = 4.0;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + (gx / 255) * 5, cy + (gy / 255) * 5);
+        ctx.lineTo(cx + (gx / 255) * 4, cy + (gy / 255) * 4);
         ctx.stroke();
+      }
+    }
+    ctx.restore();
 
-        // Sharp cyan core line
-        ctx.strokeStyle = `${PAL.core}${0.35 + strength * 0.55})`;
-        ctx.lineWidth = 0.85 + strength * 0.85;
+    // Pass B: Mid layer — sharp luminous cyan contours (no offset)
+    for (let y = 1; y < sh - 1; y += 1) {
+      for (let x = 1; x < sw - 1; x += 1) {
+        const gx = getL(x+1, y) - getL(x-1, y);
+        const gy = getL(x, y+1) - getL(x, y-1);
+        const mag = Math.hypot(gx, gy);
+        if (mag < 48) continue;
+        const cx = x * scaleX, cy = y * scaleY;
+        const strength = Math.min(1, mag / 170);
+        ctx.strokeStyle = `${PAL.core}${0.40 + strength * 0.52})`;
+        ctx.lineWidth = 0.9 + strength * 0.95;
         ctx.beginPath();
         ctx.moveTo(cx, cy);
         ctx.lineTo(cx + (gx / 255) * 5, cy + (gy / 255) * 5);
@@ -628,26 +636,28 @@ function drawTopologyWireframe(prompt) {
       }
     }
 
-    // Layer B: Luminous white-cyan energy nodes at strong intersections (tower tops, harbor edges)
+    // Pass C: Foreground bright nodes + highlight ridges (offset +2px + bright core)
+    ctx.save();
+    ctx.translate(1.5, 1);
     for (let y = 1; y < sh - 1; y += 2) {
       for (let x = 1; x < sw - 1; x += 2) {
         const gx = getL(x+1, y) - getL(x-1, y);
         const gy = getL(x, y+1) - getL(x, y-1);
         const mag = Math.hypot(gx, gy);
-        if (mag > 185) {
+        if (mag > 175) {
           const cx = x * scaleX, cy = y * scaleY;
-          const ng = ctx.createRadialGradient(cx, cy, 0, cx, cy, 4.5);
+          const ng = ctx.createRadialGradient(cx, cy, 0, cx, cy, 5.0);
           ng.addColorStop(0, PAL.node);
-          ng.addColorStop(0.4, PAL.nodeMid);
+          ng.addColorStop(0.45, PAL.nodeMid);
           ng.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = ng;
           ctx.beginPath();
-          ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+          ctx.arc(cx, cy, 5.0, 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
-  }
+    ctx.restore();
 
   // 3. BLAZING ANCHOR SINGULARITY (R_alpha1 at bottom center)
   ctx.save();
